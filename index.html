@@ -241,15 +241,153 @@ p{margin:0 0 12px}
 .as-nh{font-weight:600;margin:12px 0 4px;font-size:12px;color:var(--muted)}
 .as-notes{background:#f7f9fb;border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-family:var(--mono);font-size:12px;line-height:1.5}
 .as-notes div{padding:3px 0;border-bottom:1px solid #e9edf1}.as-notes div:last-child{border-bottom:none}
+
+.sec-row{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin-bottom:16px}
+.sec-row .sec-head{margin-bottom:0}
+.sec-row .notice{margin:0;min-width:300px}
+.sec-row.compact{align-items:center;margin-bottom:14px}.sec-row.compact .notice{padding:8px 14px}.sec-row.compact .secclock{font-size:22px}
+.panel-full{max-height:none;overflow:visible;padding:14px 16px}
+.q-stick{position:sticky;top:64px}
+.split-wide{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.acct{font-size:12px}
+.as-title{margin-bottom:8px}
+.as-grid{padding:6px 10px}
+.as-f{padding:1px 0;grid-template-columns:82px minmax(0,1fr)}
+.as-v{font-size:12px}
+.as-tot{margin:8px 0}.as-tot>div{padding:4px 8px}
+.as-t th,.as-t td{padding:3px 8px}
+.as-nh{margin:8px 0 3px}
+.as-notes{font-size:11.5px;line-height:1.35;padding:4px 10px}
+.as-notes div{padding:1px 0}
+.done-admin{text-align:center;margin-top:28px}
+/* answer sheet */
+.tablewrap.flat{box-shadow:none}
+.tbl .c,.tbl th.c{text-align:center}
+.tbl td.ok{color:var(--ok);font-weight:700}.tbl td.part{color:var(--warn);font-weight:700}.tbl td.bad{color:var(--danger);font-weight:700}
+.tbl.sc th,.tbl.sc td{padding:9px 10px}
+.rep-sum{margin:36px 0 8px}
+.rtabs{margin-top:28px}
+.rep-foot{margin-top:28px;border-top:1px solid var(--border);padding-top:14px}
+.ans-bar{display:flex;align-items:center;gap:12px;margin:0 0 8px}
+.seg-b.wide{width:auto;padding:0 14px;font-size:14px;white-space:nowrap}
+.ans-sec{margin-top:26px}
+.ans{border:1px solid var(--border);border-left:4px solid var(--border-2);border-radius:8px;padding:16px 18px;margin-bottom:12px;background:var(--card);break-inside:avoid}
+.ans-right{border-left-color:var(--ok)}.ans-part{border-left-color:#d4a21a}.ans-wrong,.ans-none{border-left-color:var(--danger)}
+.ans-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.ans-n{font-weight:700;color:var(--navy);margin-right:2px}
+.ans-time{margin-left:auto}
+.pill.st-right{background:var(--ok-bg);color:var(--ok);border-color:#b7dcc6}
+.pill.st-part{background:var(--warn-bg);color:var(--warn);border-color:#efd59a}
+.pill.st-wrong,.pill.st-none{background:var(--danger-bg);color:var(--danger);border-color:#f3c0bb}
+.ans-q{font-weight:600;font-size:16px;margin:0 0 10px}
+.ans-opts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ans-opt{border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:14px}
+.ans-opt-h{display:flex;gap:10px;align-items:baseline}
+.ans-l{font-weight:700;color:var(--muted);min-width:14px}
+.ans-t{flex:1}
+.ans-tags{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+.ans-sc{font-size:12px;font-weight:700;color:var(--muted);min-width:30px;text-align:right}
+.ans-why{font-size:13px;color:var(--muted);margin:3px 0 0 24px}
+.ans-tbl .ans-why{margin-left:0}
+.mk{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.mk-pick{background:var(--navy);color:#fff}
+.mk-best{background:var(--ok-bg);color:var(--ok);border:1px solid #b7dcc6}
+.ans-opt.is-right{border-color:#8fc7a6;background:var(--ok-bg)}
+.ans-opt.is-wrong{border-color:#f0a9a1;background:var(--danger-bg)}
+.ans-opt.is-best{border-color:#8fc7a6}
+.ans-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.ans-tbl th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px 10px;border-bottom:1px solid var(--border)}
+.ans-tbl td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+.ans-tbl .c{text-align:center;font-weight:700;width:120px}
+.ans-tbl tr.ok td.c{color:var(--ok)}.ans-tbl tr.bad td.c{color:var(--danger)}
+.ans-tbl tr.bad{background:#fff8f7}
+.ans-m{margin:10px 0 0}
+
+/* charts */
+#tip{position:fixed;z-index:80;display:none;pointer-events:none;background:#17324d;color:#fff;font-size:13px;line-height:1.35;padding:6px 10px;border-radius:6px;max-width:320px;box-shadow:0 4px 12px rgba(16,24,40,.2)}
+.glance{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin:8px 0 8px;align-items:start}
+.plain{background:var(--primary-50);border:1px solid var(--primary-100);border-radius:8px;padding:16px 20px}
+.plain ul{margin:0;padding-left:20px;font-size:15px}.plain li{margin-bottom:6px}
+.v-yes{color:var(--ok)}.v-maybe{color:var(--warn)}.v-no{color:var(--danger)}
+.chart{margin:0;padding:0}
+.chart-t{font-weight:650;color:var(--navy);font-size:16px;margin-bottom:12px}
+.chart-s{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+.chart-note{font-size:14px;margin:12px 0 0}
+.warn-note{background:var(--danger-bg);border:1px solid #f3c0bb;color:#7a1a12;border-radius:6px;padding:8px 12px}
+.charts{margin-top:32px}
+.two.charts{gap:48px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--text);margin:0 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* meter */
+.meter,.strip{position:relative;padding:34px 0 26px}
+.zones{position:relative;height:26px;border-radius:6px;overflow:hidden;display:block}
+.zones.thin{height:14px}
+.zone{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.zone+.zone{border-left:2px solid #fff}
+.zone span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.z-no{background:#fbe1de;color:#8c1d14}.z-maybe{background:#fdefc8;color:#6b4a00}.z-yes{background:#d9f0e1;color:#1f6b45}
+.pin{position:absolute;top:22px;width:4px;height:50px;margin-left:-2px;background:var(--navy);border-radius:2px}
+.pin-v{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:700;font-size:14px;padding:2px 9px;border-radius:999px;margin-bottom:2px}
+.axis{position:relative;height:16px;margin-top:6px;font-size:12px;color:var(--muted)}
+.axis span{position:absolute;transform:translateX(-50%)}
+.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
+/* strip */
+.strip .zones{margin-top:12px}
+.dot{position:absolute;top:44px;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#7b8794;border:2px solid #fff}
+.dot.me{width:20px;height:20px;margin:-10px 0 0 -10px;background:var(--primary);border:3px solid #fff;box-shadow:0 0 0 2px var(--primary);z-index:2}
+.avg{position:absolute;top:26px;height:36px;width:2px;margin-left:-1px;background:repeating-linear-gradient(var(--muted) 0 4px,transparent 4px 7px)}
+.avg span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap}
+/* horizontal bars */
+.hb{display:grid;gap:10px}
+.hb-row{display:grid;grid-template-columns:minmax(150px,250px) minmax(0,1fr) 190px;gap:14px;align-items:center}
+.hb-l{font-size:14px;line-height:1.3}
+.must{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--navy);border:1px solid var(--border-2);border-radius:999px;padding:0 6px;margin-left:2px;vertical-align:1px}
+.hb-track{position:relative;height:18px;background:#eef1f5;border-radius:4px}
+.hb-track.sm{height:12px}
+.hb-bar{position:absolute;left:0;top:0;bottom:0;background:var(--primary);border-radius:0 4px 4px 0;min-width:2px}
+.hb-bar.is-below{background:var(--danger)}
+.grid{position:absolute;top:0;bottom:0;width:1px;background:#fff}
+.cut{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--navy);opacity:.35;z-index:1}
+.minline{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--navy);z-index:1}
+.minline span{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted);white-space:nowrap;margin-top:1px}
+.hb-v{font-weight:700;font-size:14px;color:var(--navy)}
+.minv{display:block;font-size:12px;font-weight:500;color:var(--muted);line-height:1.3}
+.below{font-size:12px;font-weight:700;color:var(--danger)}
+.hb-axis{margin-top:4px}.ax{background:none;height:14px}
+.ax span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted)}
+.ax span:first-child{transform:none}.ax span:last-child{transform:translateX(-100%)}
+/* stacked section bars */
+.sb{display:grid;gap:14px}
+.sb-row{display:grid;grid-template-columns:130px minmax(0,1fr) 92px;gap:12px;align-items:center}
+.sb-l{font-size:14px}
+.sb-bar{display:flex;gap:2px;height:26px}
+.sb-seg{display:flex;align-items:center;justify-content:center;min-width:4px}
+.sb-seg:first-child{border-radius:4px 0 0 4px}.sb-seg:last-child{border-radius:0 4px 4px 0}
+.sb-seg span{font-size:12px;font-weight:700;color:#1c2733}
+.sb-v{font-size:13px;color:var(--muted)}
+/* grouped bars */
+.gb{display:grid;gap:14px}
+.gb-row{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:12px;align-items:center}
+.gb-l{font-size:14px}
+.gb-bars{display:grid;gap:3px}
+.gb-line{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:8px;align-items:center}
+.gb-v{font-size:12px;font-weight:700;color:var(--navy)}
+.list-chart{margin-bottom:20px}
+.chart.card-pad{padding:22px 26px}
 @media (max-width:900px){
   .topbar-in,.stepbar-in{padding:10px 16px}
   .page{padding:20px 16px 64px}
+  .glance,.hb-row,.gb-row{grid-template-columns:1fr}
+  .sb-row{grid-template-columns:1fr 80px}.sb-l{grid-column:1/-1}
   .intro,.split,.split-wide,.two,.cats,.suits,.choices,.form-grid,.orient,.as-grid{grid-template-columns:1fr}
   .orient-head{flex-direction:column}.orient-timer{min-width:0;width:100%}
   .as-tot{grid-template-columns:repeat(2,minmax(0,1fr))}
   .codes>div{grid-template-columns:120px minmax(0,1fr)}
   .card-pad,.qcard,.rep{padding:20px}
-  .split-l{position:static}
+  .split-l,.q-stick{position:static}
+  .sec-row{flex-direction:column;align-items:stretch}.sec-row .notice{min-width:0}
+  .ans-opt-h{flex-wrap:wrap}.ans-tags{width:100%;justify-content:flex-end}
+  .ans-tbl .c{width:70px}
   .panel{max-height:42vh}
   .steps{display:none}.step-mobile{display:block}
   .timepill-l{display:none}
@@ -268,7 +406,8 @@ p{margin:0 0 12px}
 @media print{
   body{background:#fff}.no-print,.tabs,.toolbar{display:none!important}
   .page{padding:0;max-width:none}.rep{border:none;box-shadow:none;padding:0}
-  .crow,.suit,.rub,.item,.stat{break-inside:avoid}
+  .crow,.suit,.rub,.item,.stat,.chart{break-inside:avoid}
+  #tip{display:none!important}
 }
 </style>
 </head>
@@ -350,7 +489,7 @@ const SECTIONS = [
   { id:0, n:"01", label:"Call Scenarios", mins:10,
     note:"Realistic calls. Choose the best response, or rank responses from best (1) to worst (4). Use what you learned in the orientation and your own judgment." },
   { id:1, n:"02", label:"Account Screen", mins:6, timed:"sec2Min", panel:"screen",
-    note:"Six minutes. Use the account screen beside the questions." },
+    note:"Use the practice account screen to answer each question." },
   { id:2, n:"03", label:"Collections Math", mins:8,
     note:"Scratch paper is fine. No calculator needed." },
   { id:3, n:"04", label:"Typing", mins:1, typing:true,
@@ -731,18 +870,32 @@ function buildForm(){
     1: ITEMS.filter(i => i.s===1).map(i => i.id),
     2: shuffled(ITEMS.filter(i => i.s===2).map(i => i.id))
   };
+  /* Balanced answer positions: within each section, the best answer is spread
+     evenly across A, B, C and D (in random order), so no letter is favoured. */
+  const target = {};
+  [0,1,2].forEach(s => {
+    const ids = ITEMS.filter(i => i.s === s && i.type === "mc").map(i => i.id);
+    let pool = [];
+    while (pool.length < ids.length) pool = pool.concat(shuffled([0,1,2,3]));
+    shuffled(ids).forEach((id, k) => target[id] = pool[k]);
+  });
   const inst = {};
-  ITEMS.forEach(d => { inst[d.id] = makeInst(d, form); });
+  ITEMS.forEach(d => { inst[d.id] = makeInst(d, form, target[d.id]); });
   return { form, seq, inst };
 }
-function makeInst(d, form){
+function makeInst(d, form, pos){
   let prompt = d.prompt, opts = d.opts;
   if (d.variants){
     const v = d.variants[form === "A" ? 0 : 1];
     prompt = v.prompt;
     opts = v.opts.map(o => ({ t:o[0], sc:o[1], why: o[1]===5 ? "Correct." : "" }));
   }
-  const order = d.id === "S05" || d.id === "D06" ? opts.map((_,i)=>i) : shuffled(opts.map((_,i)=>i));
+  let order = shuffled(opts.map((_,i)=>i));
+  if (d.type === "mc" && pos !== undefined){
+    const best = opts.reduce((bi, o, i) => o.sc > opts[bi].sc ? i : bi, 0);
+    order = order.filter(i => i !== best);
+    order.splice(Math.min(pos, order.length), 0, best);
+  }
   return { id:d.id, prompt, opts: order.map(i => Object.assign({}, opts[i])) };
 }
 
@@ -1038,6 +1191,11 @@ setInterval(() => {
   if (st.typing.dl && !st.typing.done) set("typeclock", "0:" + String(Math.max(0, Math.ceil((st.typing.dl - now)/1000))).padStart(2,"0"));
 }, 250);
 
+/* ---------- tooltip ---------- */
+const tipEl = document.createElement("div"); tipEl.id = "tip"; tipEl.setAttribute("role","tooltip"); document.body.appendChild(tipEl);
+document.addEventListener("mouseover", (e) => { const t = e.target.closest && e.target.closest("[data-tip]"); if (!t){ tipEl.style.display = "none"; return; } tipEl.textContent = t.getAttribute("data-tip"); tipEl.style.display = "block"; });
+document.addEventListener("mousemove", (e) => { if (tipEl.style.display !== "block") return; const x = Math.min(e.clientX + 14, window.innerWidth - tipEl.offsetWidth - 8); tipEl.style.left = x + "px"; tipEl.style.top = (e.clientY + 16) + "px"; });
+
 /* ---------- rendering ---------- */
 const app = document.getElementById("app");
 function render(){
@@ -1067,7 +1225,7 @@ function viewIntro(){
   const mobBadge = st.mobile ? "" : (DETECTED_MOBILE ? "Recommended for this device" : "");
   const secs = SECTIONS.filter(s => !(s.typing && st.mobile));
   const total = (settings.orientMin||3) + secs.reduce((a,s) => a + s.mins, 0);
-  return `${header()}<main class="page">
+  return `${header('<button class="btn btn-secondary btn-sm" data-act="open-gate">Administrator sign-in</button>')}<main class="page">
   <div class="intro">
     <section class="card card-pad">
       <p class="eyebrow">Pre-employment assessment</p>
@@ -1092,7 +1250,7 @@ function viewIntro(){
       <ul class="ticks"><li>Find a quiet place where you won’t be interrupted.</li><li>Scratch paper is fine. No calculator is needed.</li><li>Timed sections lock when their clock runs out.</li><li>You can review unanswered items before you submit.</li></ul>
     </aside>
   </div>
-  <footer class="legal"><p>Responses are scored against a rubric set by Mountain Land Collections. A member of the hiring team reviews every result and makes the final decision; no hiring decision is based on a score alone. If you need an accommodation, please tell the person administering this assessment.</p><button class="link" data-act="open-gate">Administrator sign-in</button></footer>
+  <footer class="legal"><p>Responses are scored against a rubric set by Mountain Land Collections. A member of the hiring team reviews every result and makes the final decision; no hiring decision is based on a score alone. If you need an accommodation, please tell the person administering this assessment.</p></footer>
   </main>`;
 }
 
@@ -1133,14 +1291,16 @@ function panelHtml(kind){
 function viewTest(){
   const sec = SECTIONS[st.sec], list = seqFor(st.sec), vis = visibleSections();
   const t = st.timers[st.sec], isLocked = locked(st.sec);
-  const head = `<div class="sec-head"><p class="eyebrow">Section ${vis.indexOf(st.sec)+1} of ${vis.length}</p><h1 class="h2">${sec.label}</h1><p class="muted">${esc(sec.note)}</p></div>`;
+  let head = `<div class="sec-head"><p class="eyebrow">Section ${vis.indexOf(st.sec)+1} of ${vis.length}</p><h1 class="h2">${sec.label}</h1><p class="muted">${esc(sec.note)}</p></div>`;
   const timerBox = t ? (isLocked ? `<div class="notice notice-lock" role="status">Time is up for this section. Your answers are saved and locked.</div>`
-      : `<div class="notice notice-time"><div><div class="notice-t">Section time remaining</div><div class="small muted">Scan the account screen for what each question asks.</div></div><div id="secclock" class="secclock">${fmtClock(t.dl ? (t.dl-Date.now())/1000 : t.left)}</div></div>`) : "";
+      : `<div class="notice notice-time"><div><div class="notice-t">Section time remaining</div><div class="small muted">Use the practice account to answer each question.</div></div><div id="secclock" class="secclock">${fmtClock(t.dl ? (t.dl-Date.now())/1000 : t.left)}</div></div>`) : "";
+  if (sec.panel) head = `<div class="sec-row compact"><div><p class="eyebrow">Section ${vis.indexOf(st.sec)+1} of ${vis.length}</p><h1 class="h2">${sec.label}</h1></div>${timerBox}</div>`;
+  else if (t) head = `<div class="sec-row">${head}${timerBox}</div>`;
   let body;
   if (sec.typing) body = viewTyping();
   else {
     const q = viewQuestion(list[st.idx], st.idx, list.length, isLocked);
-    body = sec.panel ? `<div class="split split-wide"><div class="split-l">${timerBox}${isLocked ? "" : `<div class="card panel" data-noclip>${panelHtml(sec.panel)}</div>`}</div><div>${q}</div></div>` : `<div class="single">${q}</div>`;
+    body = sec.panel ? `<div class="split split-wide"><div>${isLocked ? "" : `<div class="card panel panel-full" data-noclip>${panelHtml(sec.panel)}</div>`}</div><div class="q-stick">${q}</div></div>` : `<div class="single">${q}</div>`;
   }
   const lastSec = vis.indexOf(st.sec) === vis.length - 1, lastItem = st.idx === list.length - 1;
   const nextLabel = !lastItem ? "Next" : lastSec ? "Review answers" : "Next section";
@@ -1216,7 +1376,7 @@ function viewDone(){
   <p>Your responses have been saved for the hiring team. Results aren’t shown to candidates.</p>
   <p>Please let the person administering the assessment know you’ve finished.</p>
   <p class="small muted">Reference ${esc(st.lastRef||"")}</p></section>
-  <div class="secret" data-act="secret" aria-hidden="true"></div></main>`;
+  <div class="done-admin"><button class="link" data-act="open-gate-last">Administrator: view this result</button></div></main>`;
 }
 
 function viewGate(){
@@ -1255,6 +1415,7 @@ function viewList(){
     <td>${({ sent:`<span class="pill pill-ok">Sent</span>`, failed:`<span class="pill pill-warn">Not sent</span>`, sending:"Sending\u2026", pending:"Pending", off:"Off" })[r.sent] || esc(r.sent)}</td></tr>`; }).join("");
   return `<div class="toolbar no-print"><button class="btn btn-ghost sm" data-act="csv">Export CSV</button><button class="btn btn-ghost sm" data-act="backup">Export backup</button>
     <label class="btn btn-ghost sm" for="import-file">Import backup</label><input id="import-file" type="file" accept="application/json" class="sr" data-act="import"></div>
+    ${rs.length ? listChart() : ""}
     ${rs.length ? `<div class="tablewrap"><table class="tbl"><thead><tr><th scope="col"><span class="sr">Compare</span></th><th scope="col">Date</th><th scope="col">Candidate</th><th scope="col">Overall</th><th scope="col">Classification</th><th scope="col">Confidence</th><th scope="col">Sent</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="small">Tick up to four candidates, then open Compare.</p>` : `<p class="muted">No candidates yet. Results saved on this computer will appear here.</p>`}`;
 }
@@ -1263,52 +1424,186 @@ function bar(p, must){
   return `<div class="cbar"><div class="cbar-f ${p!==null && p<60?"lo":""}" style="width:${p||0}%"></div>${must ? `<div class="cbar-m" style="left:${must}%"></div>` : ""}</div>`;
 }
 
+/* ---------- charts (plain SVG/HTML, no internet needed) ---------- */
+const PLAIN = { composure:"Staying calm with upset callers", compliance:"Following rules & owning mistakes", negotiation:"Negotiating payment plans",
+  empathy:"Kindness while staying in control", detail:"Catching details", math:"Collections math", comm:"Explaining things clearly", reading:"Reading account information" };
+const SERIES = ["#257de0","#f47230","#00b894","#f2a600"];
+const STATUS = { good:"#0aac23", warning:"#fbb315", critical:"#dc3c3d", none:"#b9c0c9" };
+
+function scoreMeter(R, name){
+  const cut1 = settings.cutConsider, cut2 = settings.cutRecommend, v = R.overall;
+  const zone = (from, to, cls, label) => `<div class="zone ${cls}" style="left:${from}%;width:${to-from}%"><span>${label}</span></div>`;
+  return `<figure class="chart"><figcaption class="chart-t">Overall score</figcaption>
+    <div class="meter" role="img" aria-label="${esc(name)} scored ${v} out of 100. Not recommended below ${cut1}, consider ${cut1} to ${cut2-1}, recommend ${cut2} and above.">
+      <div class="zones">${zone(0,cut1,"z-no","Not recommended")}${zone(cut1,cut2,"z-maybe","Consider")}${zone(cut2,100,"z-yes","Recommend")}</div>
+      <div class="pin" style="left:${v}%" data-tip="${esc(name)}: ${v} out of 100"><span class="pin-v">${v}</span></div>
+      <div class="axis"><span style="left:0">0</span><span style="left:${cut1}%">${cut1}</span><span style="left:${cut2}%">${cut2}</span><span style="left:100%">100</span></div>
+    </div>
+    ${R.mustFail.length ? `<p class="chart-note warn-note"><span aria-hidden="true">⚠</span> Even though the score is ${v}, the candidate is <strong>not recommended</strong> because they fell below the minimum in: ${R.mustFail.map(c => PLAIN[c.id]).join(" and ")}.</p>` : ""}
+  </figure>`;
+}
+
+function skillsChart(R){
+  const rows = CATS.map(c => {
+    const p = R.pct[c.id], min = c.must ? settings.must[c.id] : c.soft ? settings.soft[c.id] : null;
+    const below = min !== null && p !== null && p < min;
+    const tip = `${c.label}: ${pctTxt(p)}${min !== null ? " (minimum " + min + "%)" : ""} — ${R.n[c.id]} questions`;
+    return `<div class="hb-row" data-tip="${esc(tip)}"><div class="hb-l">${esc(PLAIN[c.id])}${c.must ? ` <span class="must" title="Must-pass skill">must-pass</span>` : ""}</div>
+      <div class="hb-track">${[25,50,75].map(g => `<i class="grid" style="left:${g}%"></i>`).join("")}
+        <div class="hb-bar ${below ? "is-below" : ""}" style="width:${p||0}%"></div>
+        ${min !== null ? `<i class="minline" style="left:${min}%"></i>` : ""}</div>
+      <div class="hb-v">${pctTxt(p)}${min !== null ? ` <span class="minv">${below ? `<span class="below"><span aria-hidden="true">⚠</span> below the ${min}% minimum</span>` : `minimum ${min}% ✓`}</span>` : ""}</div></div>`;
+  }).join("");
+  return `<figure class="chart"><figcaption class="chart-t">Score by skill <span class="chart-s">Percent of points earned on the questions for each skill — longer is better. The dark line on a bar marks a required minimum.</span></figcaption>
+    <div class="hb">${rows}<div class="hb-row hb-axis"><div></div><div class="hb-track ax">${[0,25,50,75,100].map(g => `<span style="left:${g}%">${g}%</span>`).join("")}</div><div></div></div></div></figure>`;
+}
+
+function sectionChart(r){
+  const keys = [["right","Correct",STATUS.good],["part","Partly right",STATUS.warning],["wrong","Wrong",STATUS.critical],["none","Blank",STATUS.none]];
+  const rows = [0,1,2].map(s => {
+    const its = r.items.filter(i => i.s === s); if (!its.length) return "";
+    const c = { right:0, part:0, wrong:0, none:0 }; its.forEach(i => c[itemStatus(i)]++);
+    return `<div class="sb-row"><div class="sb-l">${SECTIONS[s].label}</div><div class="sb-bar">${keys.filter(k => c[k[0]]).map(k => `<div class="sb-seg" style="flex:${c[k[0]]};background:${k[2]}" data-tip="${SECTIONS[s].label}: ${c[k[0]]} ${k[1].toLowerCase()} of ${its.length}">${c[k[0]] / its.length >= 0.12 ? `<span>${c[k[0]]}</span>` : ""}</div>`).join("")}</div><div class="sb-v">${c.right}/${its.length} correct</div></div>`;
+  }).join("");
+  return `<figure class="chart"><figcaption class="chart-t">Answers by section <span class="chart-s">Each bar is one section of the test, split by how each answer scored.</span></figcaption>
+    <div class="legend">${keys.map(k => `<span><i style="background:${k[2]}"></i>${k[1]}</span>`).join("")}</div><div class="sb">${rows}</div></figure>`;
+}
+
+function peerChart(r, R){
+  const all = store.results.map(x => ({ ref:x.ref, name:x.name || "Unnamed", v: computeReport(x, settings).overall }));
+  if (all.length < 2) return `<figure class="chart"><figcaption class="chart-t">Compared with other candidates</figcaption><p class="small muted">This is the first candidate saved on this computer. A comparison will appear here once more people have taken the assessment.</p></figure>`;
+  const sorted = all.slice().sort((a,b) => b.v - a.v), rank = sorted.findIndex(x => x.ref === r.ref) + 1;
+  const avg = Math.round(all.reduce((a,x) => a + x.v, 0) / all.length);
+  const dots = all.map(x => `<i class="dot ${x.ref === r.ref ? "me" : ""}" style="left:${x.v}%" data-tip="${esc(x.name)}: ${x.v}"></i>`).join("");
+  return `<figure class="chart"><figcaption class="chart-t">Compared with other candidates <span class="chart-s">Each dot is one candidate’s overall score. The large dot is ${esc(r.name || "this candidate")}.</span></figcaption>
+    <div class="strip" role="img" aria-label="${esc(r.name||"Candidate")} ranked ${rank} of ${all.length}; average score ${avg}.">
+      <div class="zones thin">${[[0,settings.cutConsider,"z-no"],[settings.cutConsider,settings.cutRecommend,"z-maybe"],[settings.cutRecommend,100,"z-yes"]].map(z => `<div class="zone ${z[2]}" style="left:${z[0]}%;width:${z[1]-z[0]}%"></div>`).join("")}</div>
+      <i class="avg" style="left:${avg}%"><span>average ${avg}</span></i>${dots}
+      <div class="axis"><span style="left:0">0</span><span style="left:50%">50</span><span style="left:100%">100</span></div></div>
+    <p class="chart-note">Ranked <strong>${rank} of ${all.length}</strong> candidates tested on this computer. Average score: ${avg}.</p></figure>`;
+}
+
+function plainSummary(r, R){
+  const nm = esc((r.name || "This candidate").split(" ")[0]);
+  const scored = CATS.filter(c => R.pct[c.id] !== null).sort((a,b) => R.pct[b.id] - R.pct[a.id]);
+  const best = scored[0], worst = scored[scored.length-1];
+  const why = R.mustFail.length ? `because ${nm} fell below the required minimum in <strong>${R.mustFail.map(c => PLAIN[c.id].toLowerCase()).join("</strong> and <strong>")}</strong>`
+    : R.clsKey === "yes" ? `because the overall score (${R.overall}) is at or above ${settings.cutRecommend} and every required minimum was met`
+    : R.clsKey === "maybe" ? `because the overall score (${R.overall}) is between ${settings.cutConsider} and ${settings.cutRecommend - 1}; worth an interview, with the weak areas below in mind`
+    : `because the overall score (${R.overall}) is below ${settings.cutConsider}`;
+  const lines = [
+    `<strong class="v-${R.clsKey}">${esc(R.cls)}</strong>, ${why}.`,
+    `Strongest area: <strong>${esc(PLAIN[best.id].toLowerCase())}</strong> (${R.pct[best.id]}%). Weakest area: <strong>${esc(PLAIN[worst.id].toLowerCase())}</strong> (${R.pct[worst.id]}%).`,
+    `Answered ${R.answered} of ${R.totalItems} questions in ${Math.floor(r.elapsedSec/60)} minutes${r.timedOut ? " (ran out of time)" : ""}.`
+  ];
+  if (R.red.length) lines.push(`Chose <strong>${R.red.length}</strong> answer${R.red.length > 1 ? "s" : ""} that would cause real problems on a call (listed under Concerns).`);
+  lines.push(`How sure the results are: <strong>${R.confidence}</strong>${R.confReasons.length ? " — " + esc(R.confReasons[0]) : "."}`);
+  return `<section class="plain"><h3 class="h3 mt0">What this means</h3><ul>${lines.map(l => `<li>${l}</li>`).join("")}</ul></section>`;
+}
+
+function listChart(){
+  const rows = store.results.map(x => ({ r:x, R: computeReport(x, settings) })).sort((a,b) => b.R.overall - a.R.overall).slice(0, 25);
+  const col = { yes:STATUS.good, maybe:STATUS.warning, no:STATUS.critical };
+  return `<figure class="chart card card-pad list-chart"><figcaption class="chart-t">All candidates at a glance <span class="chart-s">Overall score, highest first. Color shows the recommendation; the lines mark the ${settings.cutConsider} “consider” and ${settings.cutRecommend} “recommend” cut-offs.</span></figcaption>
+    <div class="legend"><span><i style="background:${col.yes}"></i>Recommend</span><span><i style="background:${col.maybe}"></i>Consider</span><span><i style="background:${col.no}"></i>Not recommended</span></div>
+    <div class="hb">${rows.map(x => `<div class="hb-row" data-tip="${esc(x.r.name||"Unnamed")}: ${x.R.overall} — ${esc(x.R.cls)}"><div class="hb-l"><button class="link strong" data-act="view" data-arg="${esc(x.r.ref)}">${esc(x.r.name||"Unnamed")}</button></div>
+      <div class="hb-track">${[settings.cutConsider, settings.cutRecommend].map(g => `<i class="cut" style="left:${g}%"></i>`).join("")}<div class="hb-bar" style="width:${x.R.overall}%;background:${col[x.R.clsKey]}"></div></div>
+      <div class="hb-v">${x.R.overall}</div></div>`).join("")}
+      <div class="hb-row hb-axis"><div></div><div class="hb-track ax">${[0,25,50,75,100].map(g => `<span style="left:${g}%">${g}</span>`).join("")}</div><div></div></div></div></figure>`;
+}
+
+function compareChart(rs, Rs){
+  const rows = [["Overall score", Rs.map(R => R.overall)]].concat(CATS.map(c => [PLAIN[c.id], Rs.map(R => R.pct[c.id])]));
+  return `<figure class="chart card card-pad list-chart"><figcaption class="chart-t">Side-by-side <span class="chart-s">Each group of bars is one skill; each color is one candidate. Longer is better.</span></figcaption>
+    <div class="legend">${rs.map((r,i) => `<span><i style="background:${SERIES[i]}"></i>${esc(r.name||"Unnamed")}</span>`).join("")}</div>
+    <div class="gb">${rows.map(([lab, vals]) => `<div class="gb-row"><div class="gb-l">${esc(lab)}</div><div class="gb-bars">${vals.map((v,i) => `<div class="gb-line" data-tip="${esc(rs[i].name||"Unnamed")} — ${esc(lab)}: ${v === null ? "—" : v + (lab === "Overall score" ? "" : "%")}"><div class="hb-track sm">${[25,50,75].map(g => `<i class="grid" style="left:${g}%"></i>`).join("")}<div class="hb-bar" style="width:${v||0}%;background:${SERIES[i]}"></div></div><span class="gb-v">${v === null ? "—" : v}</span></div>`).join("")}</div></div>`).join("")}</div></figure>`;
+}
+
+function itemStatus(it){ return !it.answered ? "none" : it.pts >= 5 ? "right" : it.pts > 0 ? "part" : "wrong"; }
+const STATUS_LABEL = { right:"Correct", part:"Partly right", wrong:"Wrong", none:"Not answered" };
+
+function answerCard(it, n){
+  const d = itemDef(it.id) || {}, stt = itemStatus(it);
+  const pill = `<span class="pill st-${stt}">${STATUS_LABEL[stt]}${it.answered ? " · " + it.pts + "/5" : ""}</span>`;
+  const graded = it.type === "mc" && it.opts.some(o => o.sc > 0 && o.sc < 5);
+  let body = "";
+  if (it.type === "mc"){
+    body = `<ul class="ans-opts">${it.opts.map((o,i) => {
+      const chosen = it.resp === i, best = o.sc === 5;
+      const cls = chosen && best ? "is-right" : chosen ? "is-wrong" : best ? "is-best" : "";
+      const tags = (chosen ? `<span class="mk mk-pick">Their answer</span>` : "") + (best ? `<span class="mk mk-best">Best answer</span>` : "");
+      return `<li class="ans-opt ${cls}"><div class="ans-opt-h"><span class="ans-l">${String.fromCharCode(65+i)}</span><span class="ans-t">${esc(o.t)}</span><span class="ans-tags">${tags}${graded || it.s === 0 ? `<span class="ans-sc">${o.sc}/5</span>` : ""}</span></div>${o.why ? `<div class="ans-why">${esc(o.why)}</div>` : ""}</li>`;
+    }).join("")}</ul>`;
+  } else if (it.type === "rank"){
+    const r = Array.isArray(it.resp) ? it.resp : [];
+    const rows = it.opts.map((o,i) => ({ o, i, given: r[i] })).sort((a,b) => a.o.rank - b.o.rank);
+    body = `<table class="ans-tbl"><thead><tr><th scope="col">Response</th><th scope="col">Their rank</th><th scope="col">Correct rank</th></tr></thead><tbody>${rows.map(x => `<tr class="${x.given === x.o.rank ? "ok" : "bad"}"><td>${esc(x.o.t)}<div class="ans-why">${esc(x.o.why)}</div></td><td class="c">${x.given || "—"}</td><td class="c">${x.o.rank}</td></tr>`).join("")}</tbody></table>`;
+  } else if (it.type === "multi"){
+    const sel = (it.resp && it.resp.sel) || [];
+    body = `<table class="ans-tbl"><thead><tr><th scope="col">Statement</th><th scope="col">They selected</th><th scope="col">Should be selected</th></tr></thead><tbody>${it.opts.map((o,i) => { const g = !!sel[i]; return `<tr class="${g === !!o.yes ? "ok" : "bad"}"><td>${esc(o.t)}<div class="ans-why">${esc(o.why)}</div></td><td class="c">${it.answered ? (g ? "Yes" : "No") : "—"}</td><td class="c">${o.yes ? "Yes" : "No"}</td></tr>`; }).join("")}</tbody></table>`;
+  }
+  return `<article class="ans ans-${stt}"><div class="ans-h"><span class="ans-n">Q${n}</span>${pill}<span class="tag">${esc(catDef(it.cat).label)}</span>${it.learn ? `<span class="tag">Uses orientation rule</span>` : ""}${it.reserve ? `<span class="tag">Extra scenario</span>` : ""}<span class="small muted ans-time">${Math.round((it.ms||0)/1000)} sec</span></div>
+    <p class="ans-q">${esc(it.prompt)}</p>${it.rec ? `<div class="rec">${esc(it.rec)}</div>` : ""}${body}
+    <p class="small muted ans-m"><strong>What it measures:</strong> ${esc(d.measures||"")}</p></article>`;
+}
+
 function viewReport(r){
   if (!r) return `<p>Not found.</p>`;
-  const R = computeReport(r, settings), T = typingStats(r.typing);
-  const fmtIdx = (k, l) => `<div class="stat"><div class="label">${l}</div><div class="stat-v">${pctTxt(R.indices[k])}</div></div>`;
-  const catRows = CATS.map(c => `<div class="crow"><div class="crow-h"><span>${esc(c.label)}${c.must ? ` <span class="tag">Must-pass ${settings.must[c.id]}%</span>` : c.soft ? ` <span class="tag">Soft minimum ${settings.soft[c.id]}%</span>` : ""}</span><strong>${pctTxt(R.pct[c.id])}</strong></div>${bar(R.pct[c.id], c.must ? settings.must[c.id] : c.soft ? settings.soft[c.id] : 0)}<div class="small">${esc(R.level3(R.pct[c.id]) ? c[R.level3(R.pct[c.id])] : "")} <span class="muted">(${R.n[c.id]} scored items, weight ${settings.weights[c.id]}%)</span></div></div>`).join("");
-  const li = (arr, f) => arr.length ? `<ul class="list">${arr.map(f).join("")}</ul>` : `<p class="small">None identified.</p>`;
+  const A = st.admin, R = computeReport(r, settings), T = typingStats(r.typing);
+  const tab = A.rtab || "answers", filt = A.ansFilter || "all";
+  const li = (arr, f) => arr.length ? `<ul class="list">${arr.map(f).join("")}</ul>` : `<p class="small muted">None identified.</p>`;
+
+  // section scorecard
+  const secRows = [0,1,2].map(s => {
+    const its = r.items.filter(i => i.s === s); if (!its.length) return "";
+    const c = { right:0, part:0, wrong:0, none:0 }; its.forEach(i => c[itemStatus(i)]++);
+    const pct = Math.round(100 * its.reduce((a,i) => a + i.pts, 0) / (5*its.length));
+    return `<tr><th scope="row">${SECTIONS[s].label}</th><td class="c">${its.length}</td><td class="c ok">${c.right}</td><td class="c part">${c.part}</td><td class="c bad">${c.wrong}</td><td class="c">${c.none}</td><td class="c"><strong>${pct}%</strong></td></tr>`;
+  }).join("");
+  const typingLine = T.skipped ? "Not taken (phone/tablet version)" : T.chars === 0 ? "No typing recorded" : `${T.netWpm} net WPM · ${T.acc}% accuracy · ${T.errors} errors`;
+
   const concerns = [];
   R.mustFail.forEach(c => concerns.push(`Below the must-pass line in ${c.label} (${R.pct[c.id]}% vs ${settings.must[c.id]}%).`));
   R.softFail.forEach(c => concerns.push(`${c.label} is below the soft minimum (${R.pct[c.id]}%) — probe in the interview.`));
-  R.red.forEach(x => concerns.push(`${x.id}: chose “${x.text}” — ${x.why}`));
+  R.red.forEach(x => concerns.push(`Chose “${x.text}” — ${x.why}`));
   if (!T.skipped && T.chars > 0 && T.acc < 90) concerns.push(`Typing accuracy ${T.acc}%.`);
   if (!T.skipped && T.chars > 0 && T.netWpm < 25) concerns.push(`Typing speed ${T.netWpm} net WPM.`);
-  if (!T.skipped && T.chars === 0) concerns.push("Typing exercise skipped.");
-  const strong = R.strengths.map(c => `${c.label} (${R.pct[c.id]}%): ${c.hi}`);
-  const asks = []; CATS.filter(c => R.pct[c.id] !== null && R.pct[c.id] < 70).forEach(c => c.ask.forEach(q => asks.push(`<strong>${esc(c.label)}:</strong> ${esc(q)}`)));
-  if (R.red.length) asks.push(`<strong>Serious-concern responses:</strong> Read the scenario back and ask how they would handle it now, and why.`);
-  const suit = [
-    ["Handling difficult conversations", ["composure","empathy"]],
-    ["Communication and negotiation potential", ["negotiation","comm"]],
-    ["Problem-solving and accuracy", ["detail","math","reading"]],
-    ["Following procedures", ["compliance"]]
-  ].map(([l, cs]) => `<div class="suit"><div class="suit-h">${l}</div><p>${cs.map(c => { const C = catDef(c), lv = R.level3(R.pct[c]); return lv ? esc(C[lv]) : ""; }).join(" ")}</p></div>`).join("");
-  const review = r.items.map(it => {
-    const d = itemDef(it.id) || {};
-    let given = "— not answered", best = "";
-    if (it.type === "mc"){ if (it.resp !== null && it.opts[it.resp]) given = `${esc(it.opts[it.resp].t)} <span class="muted">(${it.opts[it.resp].sc}/5${it.opts[it.resp].why ? " — " + esc(it.opts[it.resp].why) : ""})</span>`; const b = it.opts.find(o => o.sc === 5); best = b ? esc(b.t) + (b.why && b.why !== "Correct." ? ` <span class="muted">— ${esc(b.why)}</span>` : "") : ""; }
-    else if (it.type === "rank"){ if (it.answered) given = it.opts.map((o,i) => `${it.resp[i]}. ${esc(o.t)}`).sort().join("<br>"); best = it.opts.slice().sort((a,b)=>a.rank-b.rank).map(o => `${o.rank}. ${esc(o.t)} <span class="muted">— ${esc(o.why)}</span>`).join("<br>"); }
-    else if (it.type === "multi"){ if (it.answered) given = it.opts.filter((o,i) => it.resp.sel && it.resp.sel[i]).map(o => esc(o.t)).join("<br>") || "Selected none"; best = it.opts.filter(o => o.yes).map(o => esc(o.t)).join("<br>"); }
-    return `<details class="item ${it.pts < 5 ? "miss" : ""}"><summary><span class="item-id">${it.id}</span><span class="item-q">${esc(it.prompt)}</span><span class="item-s">${it.pts}/5</span></summary>
-      <div class="item-b"><div class="small muted">${esc(catDef(it.cat).label)}${(it.sec||[]).length ? " · also " + it.sec.map(c => catDef(c).label).join(", ") : ""} · ${esc(it.diff||"")} · ${Math.round((it.ms||0)/1000)}s${it.reserve ? " · extra scenario" : ""}</div>
-      <p class="small"><strong>Measures:</strong> ${esc(d.measures||"")}</p><p class="small"><strong>Gave:</strong> ${given}</p><p class="small"><strong>Best:</strong> ${best}</p></div></details>`;
-  }).join("");
-  return `<div class="no-print toolbar"><button class="btn btn-ghost sm" data-act="back-list"><span aria-hidden="true">←</span> All candidates</button><button class="btn btn-ghost sm" data-act="print">Print report</button><button class="btn btn-ghost sm" data-act="email">Email report</button><button class="btn btn-ghost sm" data-act="resend">Resend to email/Sheet</button>
-    ${st.admin.del === r.ref ? `<button class="btn btn-danger sm" data-act="del-yes">Confirm delete</button>` : `<button class="btn btn-ghost sm" data-act="del">Delete</button>`}</div>
+  const strong = R.strengths.map(c => `${PLAIN[c.id]} (${R.pct[c.id]}%): ${c.hi}`);
+
+  let body = "";
+  if (tab === "answers"){
+    const groups = [0,1,2].map(s => {
+      let n = 0;
+      const cards = r.items.filter(i => i.s === s).map(i => ({ i, n: ++n })).filter(x => filt === "all" || x.i.pts < 5).map(x => answerCard(x.i, x.n)).join("");
+      return cards ? `<h3 class="h3 ans-sec">${SECTIONS[s].n} · ${SECTIONS[s].label}</h3>${cards}` : "";
+    }).join("");
+    body = `<div class="ans-bar no-print"><span class="small muted">Show</span><div class="seg"><button class="seg-b wide ${filt==="all"?"on":""}" data-act="ans-filter" data-arg="all" aria-pressed="${filt==="all"}">All questions</button><button class="seg-b wide ${filt==="missed"?"on":""}" data-act="ans-filter" data-arg="missed" aria-pressed="${filt==="missed"}">Missed only</button></div></div>
+      ${groups || `<p class="muted">No missed questions — every answer was the best answer.</p>`}`;
+  } else {
+    const catRows = CATS.map(c => `<div class="crow"><div class="crow-h"><span>${esc(c.label)}${c.must ? ` <span class="tag">Must-pass ${settings.must[c.id]}%</span>` : c.soft ? ` <span class="tag">Soft min ${settings.soft[c.id]}%</span>` : ""}</span><strong>${pctTxt(R.pct[c.id])}</strong></div>${bar(R.pct[c.id], c.must ? settings.must[c.id] : c.soft ? settings.soft[c.id] : 0)}<div class="small muted">${esc(R.level3(R.pct[c.id]) ? c[R.level3(R.pct[c.id])] : "")} (${R.n[c.id]} items, weight ${settings.weights[c.id]}%)</div></div>`).join("");
+    const asks = []; CATS.filter(c => R.pct[c.id] !== null && R.pct[c.id] < 70).forEach(c => c.ask.forEach(q => asks.push(`<strong>${esc(c.label)}:</strong> ${esc(q)}`)));
+    if (R.red.length) asks.push(`<strong>Serious-concern answers:</strong> Read the scenario back and ask how they’d handle it now, and why.`);
+    const fmtIdx = (k, l) => `<div class="stat"><div class="label">${l}</div><div class="stat-v">${pctTxt(R.indices[k])}</div></div>`;
+    body = `<div><h3 class="h3 mt0">Results by section</h3><div class="tablewrap flat"><table class="tbl sc"><thead><tr><th scope="col">Section</th><th scope="col" class="c">Questions</th><th scope="col" class="c">Correct</th><th scope="col" class="c">Partly right</th><th scope="col" class="c">Wrong</th><th scope="col" class="c">Blank</th><th scope="col" class="c">Score</th></tr></thead><tbody>${secRows}</tbody></table></div>
+        <p class="small muted">Typing: ${typingLine}. “Partly right” means a reasonable but weaker choice (scenarios are graded 0–5).</p></div>
+      <div class="stats">${fmtIdx("sj","Situational judgment")}${fmtIdx("ct","Critical thinking")}${fmtIdx("comm","Communication")}${fmtIdx("lp","Learning & rule use")}${fmtIdx("rel","Reliability & accountability")}</div>
+      <h3 class="h3">Aptitude categories</h3><div class="cats">${catRows}</div>
+      <div class="two"><div><h3 class="h3">Likely training needs</h3>${li(R.training, c => `<li><strong>${esc(c.label)}:</strong> ${esc(c.train)}</li>`)}</div><div><h3 class="h3">Suggested interview questions</h3>${li(asks, a => `<li>${a}</li>`)}</div></div>
+      <h3 class="h3">Confidence in these results: ${R.confidence}</h3>${li(R.confReasons, s => `<li>${esc(s)}</li>`)}`;
+  }
+
+  return `<div class="no-print toolbar"><button class="btn btn-secondary btn-sm" data-act="back-list">← All candidates</button><button class="btn btn-secondary btn-sm" data-act="print">Print report</button><button class="btn btn-secondary btn-sm" data-act="email">Email report</button><button class="btn btn-secondary btn-sm" data-act="resend">Resend to email/Sheet</button>
+    ${A.del === r.ref ? `<button class="btn btn-danger btn-sm" data-act="del-yes">Confirm delete</button>` : `<button class="btn btn-secondary btn-sm" data-act="del">Delete</button>`}</div>
   <section class="rep">
-    <div class="rep-top"><div><div class="label">Candidate</div><div class="rep-name">${esc(r.name||"Unnamed")}</div><div class="small">${esc(r.req||"Position not recorded")} · ${new Date(r.date).toLocaleString()} · ${esc(r.ref)} · Form ${r.form} · ${r.mobile?"Phone version":"Desktop version"}</div></div>
-      <div class="rep-score"><div class="label">Overall aptitude</div><div class="big">${R.overall}<span>/100</span></div>${clsBadge(R)}<div class="small">Confidence: <strong>${R.confidence}</strong></div></div></div>
-    <p class="small muted">Scores describe what the candidate did on this assessment. They are not a prediction of job performance, and the assessment has not yet been validated against MLC outcomes. Use them alongside the interview and references.</p>
-    <div class="stats">${fmtIdx("sj","Situational judgment")}${fmtIdx("ct","Critical thinking")}${fmtIdx("comm","Communication")}${fmtIdx("lp","Learning & rule use")}${fmtIdx("rel","Reliability & accountability")}</div>
-    <h3 class="h3">Aptitude breakdown</h3><div class="cats">${catRows}</div>
-    <div class="two"><div><h3 class="h3">Strong indicators</h3>${li(strong, s => `<li>${esc(s)}</li>`)}</div><div><h3 class="h3">Concerns to follow up</h3>${li(concerns, s => `<li>${esc(s)}</li>`)}</div></div>
-    <h3 class="h3">MLC suitability (observed on this assessment)</h3><div class="suits">${suit}</div>
-    <div class="two"><div><h3 class="h3">Likely training needs</h3>${li(R.training, c => `<li><strong>${esc(c.label)}:</strong> ${esc(c.train)}</li>`)}</div><div><h3 class="h3">Recommended interview questions</h3><ul class="list">${asks.map(a => `<li>${a}</li>`).join("")}</ul></div></div>
-    <h3 class="h3">Confidence in these results: ${R.confidence}</h3>${li(R.confReasons, s => `<li>${esc(s)}</li>`)}
-    <h3 class="h3">Typing</h3><p class="small">${T.skipped ? "Not taken — candidate used the phone/tablet version." : T.chars === 0 ? "No typing recorded." : `${T.netWpm} net WPM · ${T.acc}% accuracy · ${T.words} words · ${T.errors} errors (not part of the overall score)`}</p>
-    <h3 class="h3">Item review</h3><p class="small">Every scored item with the candidate’s answer, its score and why. Items below 5/5 are marked.</p><div class="items">${review}</div>
+    <div class="rep-top"><div><div class="label">Candidate</div><div class="rep-name">${esc(r.name||"Unnamed")}</div><div class="small muted">${esc(r.req||"Position not recorded")} · ${new Date(r.date).toLocaleString()} · Ref ${esc(r.ref)} · Form ${r.form} · ${r.mobile?"Phone version":"Desktop version"} · ${Math.floor(r.elapsedSec/60)}m ${r.elapsedSec%60}s used${r.timedOut ? " (ran out of time)" : ""}</div></div>
+      <div class="rep-score"><div class="label">Overall score</div><div class="big">${R.overall}<span>/100</span></div>${clsBadge(R)}<div class="small muted">Confidence: <strong>${R.confidence}</strong></div></div></div>
+    <div class="glance">${plainSummary(r, R)}${scoreMeter(R, r.name || "Candidate")}</div>
+    <div class="charts">${skillsChart(R)}</div>
+    <div class="two charts">${sectionChart(r)}${peerChart(r, R)}</div>
+    <div class="two rep-sum"><div><h3 class="h3 mt0">Strengths</h3>${li(strong, s => `<li>${esc(s)}</li>`)}</div><div><h3 class="h3 mt0">Concerns to follow up</h3>${li(concerns, s => `<li>${esc(s)}</li>`)}</div></div>
+    <nav class="tabs rtabs no-print" aria-label="Report sections"><button class="tab ${tab==="answers"?"on":""}" data-act="rtab" data-arg="answers" aria-current="${tab==="answers"?"page":"false"}">Answer sheet (${r.items.length})</button><button class="tab ${tab==="analysis"?"on":""}" data-act="rtab" data-arg="analysis" aria-current="${tab==="analysis"?"page":"false"}">Detailed scores</button></nav>
+    ${body}
+    <p class="small muted rep-foot">Scores describe what the candidate did on this assessment, not a prediction of job performance. The assessment hasn’t yet been validated against MLC outcomes; use it alongside the interview and references.</p>
   </section>`;
 }
 
@@ -1317,11 +1612,11 @@ function viewCompare(){
   if (!rs.length) return `<p class="muted">Tick candidates on the Candidates tab to compare them here.</p>`;
   const Rs = rs.map(r => computeReport(r, settings));
   const row = (label, f) => `<tr><th scope="row">${label}</th>${Rs.map((R,i) => `<td>${f(R, rs[i])}</td>`).join("")}</tr>`;
-  return `<div class="tablewrap"><table class="tbl cmp"><thead><tr><th scope="col">Category</th>${rs.map(r => `<th scope="col">${esc(r.name||"Unnamed")}</th>`).join("")}</tr></thead><tbody>
+  return `${compareChart(rs, Rs)}<div class="tablewrap"><table class="tbl cmp"><thead><tr><th scope="col">Category</th>${rs.map(r => `<th scope="col">${esc(r.name||"Unnamed")}</th>`).join("")}</tr></thead><tbody>
     ${row("Overall", R => `<strong>${R.overall}</strong>`)}${row("Classification", R => clsBadge(R))}${row("Confidence", R => R.confidence)}
     ${CATS.map(c => row(esc(c.label) + (c.must ? " *" : ""), R => pctTxt(R.pct[c.id]))).join("")}
     ${row("Situational judgment", R => pctTxt(R.indices.sj))}${row("Learning & rule use", R => pctTxt(R.indices.lp))}
-    ${row("Typing", (R, r) => { const T = typingStats(r.typing); return T.skipped ? "Not taken" : T.netWpm + " WPM · " + T.acc + "%"; })}
+    ${row("Typing", (R, r) => { const T = typingStats(r.typing); return T.skipped ? "Not taken" : T.chars === 0 ? "None recorded" : T.netWpm + " WPM · " + T.acc + "%"; })}
     ${row("Serious-concern responses", R => R.red.length)}</tbody></table></div><p class="small">* Must-pass category.</p>`;
 }
 
@@ -1425,14 +1720,17 @@ app.addEventListener("click", (e) => {
     case "review-back": { const vis = visibleSections(); const s = vis[vis.length-1]; enterSection(s, seqFor(s).length-1); break; }
     case "submit": submit(false); break;
     case "secret": st.taps = (st.taps||0) + 1; if (st.taps >= 3){ st.taps = 0; st.gate = true; st.gateErr = ""; st.gateNext = st.lastRef; render(); } break;
+    case "open-gate-last": st.gate = true; st.gateErr = ""; st.gateNext = st.lastRef; render(); break;
     case "open-gate": st.gate = true; st.gateErr = ""; st.gateNext = null; render(); break;
     case "gate-cancel": st.gate = false; render(); break;
     case "gate-ok": tryGate(); break;
     case "admin-exit": st = Object.assign(freshState(), { admin: st.admin }); st.admin.view = null; render(); break;
     case "tab": A.tab = arg; A.view = null; A.msg = ""; render(); break;
-    case "view": A.view = arg; A.del = null; A.msg = ""; render(); window.scrollTo(0,0); break;
+    case "view": A.view = arg; A.del = null; A.msg = ""; A.rtab = "answers"; A.ansFilter = "all"; render(); window.scrollTo(0,0); break;
+    case "rtab": A.rtab = arg; render(); break;
+    case "ans-filter": A.ansFilter = arg; render(); break;
     case "back-list": A.view = null; A.msg = ""; render(); break;
-    case "print": document.querySelectorAll("details").forEach(d => d.open = true); window.print(); break;
+    case "print": window.print(); break;
     case "email": { const r = store.results.find(x => x.ref === A.view); const { text, R } = reportText(r, settings);
       window.location.href = "mailto:" + encodeURIComponent(settings.email) + "?subject=" + encodeURIComponent("MLC Rep Assessment — " + (r.name||"Unnamed") + " — " + R.cls) + "&body=" + encodeURIComponent(text); break; }
     case "resend": { const r = store.results.find(x => x.ref === A.view); A.msg = "Sending…"; transmit(r); render(); break; }
