@@ -435,11 +435,28 @@ select.input{padding:8px 10px}
 .preview pre{white-space:pre-wrap;font:12px/1.5 var(--mono);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:12px;max-height:320px;overflow:auto;margin:8px 0 0}
 .redo{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--border)}
 .warn-note.small{margin-top:6px;padding:6px 10px}
+
+.verdict{display:grid;grid-template-columns:auto auto 1fr;gap:12px 28px;align-items:center;border-radius:10px;padding:16px 20px;margin:4px 0 14px;border:1px solid}
+.verdict.v-yes{background:var(--ok-bg);border-color:#b7dcc6}
+.verdict.v-no{background:var(--danger-bg);border-color:#f3c0bb}
+.verdict.v-maybe{background:var(--warn-bg);border-color:#efd59a}
+.verdict-l{font-size:24px;font-weight:700;line-height:1.15}
+.v-yes .verdict-l{color:var(--ok)}.v-no .verdict-l{color:var(--danger)}
+.verdict-r{border-left:1px solid rgba(0,0,0,.1);padding-left:24px}
+.rt-num{font-size:30px;font-weight:700;color:var(--navy);line-height:1}.rt-num span{font-size:15px;color:var(--muted);font-weight:600;margin-left:2px}
+.rt-bar{display:flex;gap:3px;margin:6px 0 3px}.rt-bar i{width:14px;height:8px;border-radius:2px;background:rgba(23,50,77,.15)}.rt-bar i.on{background:var(--navy)}
+.verdict-why{margin:0;font-weight:600;font-size:15px}
+.callout{border-radius:8px;padding:12px 16px 6px;margin:16px 0 0;border:1px solid}
+.callout.missed{background:#eef4fb;border-color:var(--primary-100)}
+.callout.fair{background:var(--warn-bg);border-color:#efd59a}
+.callout.fair .small{margin:0 0 6px}
+.sortsel{width:auto;padding:7px 10px;font-size:14px}
 @media (max-width:900px){
   .topbar-in,.stepbar-in{padding:10px 16px}
   .page{padding:20px 16px 64px}
   .glance,.hb-row,.gb-row,.ap-grid,.ap-card .hb-row{grid-template-columns:1fr}
   .flow>li{padding-left:16px;padding-top:46px}
+  .verdict{grid-template-columns:1fr}.verdict-r{border-left:none;padding-left:0}
   .sb-row{grid-template-columns:1fr 80px}.sb-l{grid-column:1/-1}
   .intro,.split,.split-wide,.two,.cats,.suits,.choices,.form-grid,.orient,.as-grid{grid-template-columns:1fr}
   .orient-head{flex-direction:column}.orient-timer{min-width:0;width:100%}
@@ -1988,13 +2005,22 @@ const DOC_KINDS = [
   { k:"other",  label:"Other documents", accept:".pdf,.docx,.txt,.png,.jpg,.jpeg", hint:"Anything else worth including" }
 ];
 const APP_STATUSES = ["New","Phone screened","Assessment done","Interviewing","Offer made","Hired","Not selected","Withdrew"];
+function verdictOf(s){
+  if (!s) return null;
+  if (s.recommendation) return { label:s.recommendation, cls: /^move/i.test(s.recommendation) ? "yes" : "no", rating: Number(s.rating) || null, conf: s.confidence || "", reason: s.recommendation_reason || "" };
+  return { label:s.suggested_next_step, cls:NEXT_STEP_CLASS[s.suggested_next_step] || "maybe", rating:null, conf:"", reason:s.next_step_reason || "" };
+}
 const NEXT_STEP_CLASS = { "Advance":"yes", "Advance with questions":"maybe", "Hold - need more information":"maybe", "Not a fit for this role":"no" };
 const AP = { prep:null, redo:false, geminiApi:false, list:null, loading:false, err:"", view:null, newOpen:false, editOpen:false, sel:[], confirmDel:false, busy:"", msg:"", q:"" };
 
 function sheetReady(){ return !!((settings.sheet||"").trim() && st.sheetKey && st.sync && st.sync.state === "ok"); }
 function api(action, payload){
   return fetch(settings.sheet.trim(), { method:"POST", redirect:"follow", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action, key: st.sheetKey }, payload || {})) })
-    .then(r => r.json()).then(j => { if (!j || !j.ok) throw new Error(j && j.error === "bad key" ? "The Sheet didn’t accept your sign-in code." : (j && j.error) || "No answer from the Google Sheet."); return j; });
+    .then(r => r.json()).then(j => { if (!j || !j.ok){ const e = (j && j.error) || "";
+      throw new Error(e === "bad key" ? "The Sheet didn’t accept your sign-in code."
+        : /permission to call|authorization|Authorization is required/i.test(e) ? "Google hasn’t given the Sheet’s script permission to use Drive yet. In the Apps Script editor, choose “authorize” (or “doGet”) in the menu next to Run, click Run, then Review permissions → Allow. Then try again."
+        : /Drive is not defined|Drive API service/i.test(e) ? "Turn on the Drive API service in the Sheet’s script: click + next to Services, choose Drive API, Add, then Deploy → Manage deployments → New version."
+        : e || "No answer from the Google Sheet."); } return j; });
 }
 function loadApplicants(){
   if (!sheetReady()) return;
@@ -2015,7 +2041,14 @@ function viewApps(){
   if (AP.view) return viewApplicant(curApp());
   const q = AP.q.trim().toLowerCase();
   const rows = AP.list.filter(a => !q || [a.name,a.email,a.phone,a.position,a.status].join(" ").toLowerCase().includes(q))
-    .sort((a,b) => (b.updated||"").localeCompare(a.updated||""));
+    .sort((a,b) => {
+      const rt = (x) => { const v = verdictOf(x.summary && x.summary.data); return v && v.rating ? v.rating : -1; };
+      const as = (x) => { const r = x.assessmentRef && store.results.find(y => y.ref === x.assessmentRef); return r ? computeReport(r, settings).overall : -1; };
+      if (AP.sort === "rating") return rt(b) - rt(a) || as(b) - as(a);
+      if (AP.sort === "assessment") return as(b) - as(a) || rt(b) - rt(a);
+      if (AP.sort === "name") return (a.name||"").localeCompare(b.name||"");
+      return (b.updated||"").localeCompare(a.updated||"");
+    });
   const has = (a, k) => (a.files||[]).some(f => f.kind === k && !f.twinOf);
   const chip = (on, l) => `<span class="dchip ${on?"on":""}" title="${l}: ${on?"uploaded":"not yet"}">${on?"✓ ":""}${l}</span>`;
   const n = AP.sel.length;
@@ -2030,16 +2063,17 @@ function viewApps(){
       <div class="err" id="na-err" role="alert"></div><div class="actions"><button class="btn btn-primary" data-act="ap-create">Create applicant</button><button class="btn btn-secondary" data-act="ap-new-cancel">Cancel</button></div></section>` : "";
   return `${AP.msg ? `<div class="okbox" role="status">${esc(AP.msg)}</div>` : ""}${AP.err ? `<div class="warnbox">${esc(AP.err)}</div>` : ""}
     <div class="toolbar"><div class="search"><label for="ap-search" class="sr">Search applicants</label><input id="ap-search" class="input" type="search" placeholder="Search by name, email, phone or status" value="${esc(AP.q)}"></div>
+      <label for="ap-sort" class="sr">Sort applicants</label><select id="ap-sort" class="input sortsel"><option value="updated" ${AP.sort==="updated"||!AP.sort?"selected":""}>Sort: recently updated</option><option value="rating" ${AP.sort==="rating"?"selected":""}>Sort: Gemini rating</option><option value="assessment" ${AP.sort==="assessment"?"selected":""}>Sort: assessment score</option><option value="name" ${AP.sort==="name"?"selected":""}>Sort: name</option></select>
       <button class="btn btn-primary btn-sm" data-act="ap-new">+ New applicant</button><button class="btn btn-secondary btn-sm" data-act="ap-reload">Refresh</button></div>
     ${form}${bulk}
-    ${rows.length ? `<div class="tablewrap"><table class="tbl"><thead><tr><th scope="col"><span class="sr">Select</span></th><th scope="col">Applicant</th><th scope="col">Status</th><th scope="col">Assessment</th><th scope="col">Documents</th><th scope="col">AI summary</th><th scope="col">Updated</th></tr></thead><tbody>
+    ${rows.length ? `<div class="tablewrap"><table class="tbl"><thead><tr><th scope="col"><span class="sr">Select</span></th><th scope="col">Applicant</th><th scope="col">Status</th><th scope="col">Assessment</th><th scope="col">Documents</th><th scope="col">Gemini’s opinion</th><th scope="col">Updated</th></tr></thead><tbody>
       ${rows.map(a => { const res = a.assessmentRef && store.results.find(r => r.ref === a.assessmentRef), R = res && computeReport(res, settings), on = AP.sel.includes(a.id), s = a.summary && a.summary.data;
         return `<tr class="${on?"sel":""}"><td><input type="checkbox" data-act="ap-sel" data-arg="${esc(a.id)}" ${on?"checked":""} aria-label="Select ${esc(a.name)}"></td>
         <td><button class="link strong" data-act="ap-open" data-arg="${esc(a.id)}">${esc(a.name)}</button><div class="small muted">${esc([a.position, a.email, a.phone].filter(Boolean).join(" · "))}</div></td>
         <td><span class="pill">${esc(a.status||"New")}</span></td>
         <td>${R ? `<strong>${R.overall}</strong> ${clsBadge(R)}` : `<span class="muted small">Not linked</span>`}</td>
         <td class="dchips">${chip(has(a,"resume"),"Resume")}${chip(has(a,"ats"),"ATS")}${chip(has(a,"phone"),"Phone")}${chip(has(a,"call"),"Call")}</td>
-        <td>${s ? `<span class="badge b-${NEXT_STEP_CLASS[s.suggested_next_step]||"maybe"}">${esc(s.suggested_next_step)}</span>` : `<span class="muted small">—</span>`}</td>
+        <td>${s ? (() => { const v = verdictOf(s); return `<span class="badge b-${v.cls}">${esc(v.label)}</span>${v.rating ? `<div class="small"><strong>${v.rating}/10</strong>${v.conf ? " · " + esc(v.conf) + " confidence" : ""}</div>` : ""}`; })() : `<span class="muted small">—</span>`}</td>
         <td class="small muted">${fmtDate(a.updated)}</td></tr>`; }).join("")}</tbody></table></div>`
       : `<p class="muted">${AP.list.length ? "No applicants match your search." : "No applicants yet. Click “New applicant” to add the first one."}</p>`}`;
 }
@@ -2089,7 +2123,7 @@ function viewApplicant(a){
     <section class="rep ap-rec">
       <div class="rep-top"><div><div class="label">Applicant</div><div class="rep-name">${esc(a.name)}</div>${details}</div>
         <div class="field ap-status"><label for="ap-status">Status</label><select id="ap-status" class="input">${APP_STATUSES.map(x => `<option ${x===(a.status||"New")?"selected":""}>${x}</option>`).join("")}</select></div></div>
-      <section class="ap-card ai"><h3 class="h3 mt0">Applicant summary <span class="tag">Gemini</span></h3>${summary}</section>
+      <section class="ap-card ai"><h3 class="h3 mt0">Impartial review <span class="tag">Gemini</span></h3>${summary}</section>
       <div class="two ap-cols">
         <section class="ap-card"><h3 class="h3 mt0">Pre-employment assessment</h3>${assess}</section>
         <section class="ap-card"><h3 class="h3 mt0">Hiring team notes</h3><label for="ap-notes" class="sr">Notes</label><textarea id="ap-notes" class="input" rows="7" placeholder="Anything the team wants Gemini and other reviewers to know">${esc(a.notes||"")}</textarea>
@@ -2150,19 +2184,19 @@ function assessmentContext(res){
 }
 /* ---------- anonymized request for Gemini (copy & paste, or automatic if a key is set) ---------- */
 const AI_PROMPT = [
-  "You are helping the hiring team at Mountain Land Collections, a debt collection agency in American Fork, Utah, review an applicant for an entry-level Collections Representative role.",
-  "Previous collections experience helps but is not required. MLC looks for people who: stay calm and professional with upset callers; follow required compliance steps every time (verifying identity, the mini-Miranda, never disclosing to third parties, marking disputes); negotiate firm but workable payment arrangements and don't let consumers off the phone too easily; are kind without losing control of the call; and are accurate with details and numbers. Staying calm and following required steps are the two qualities MLC treats as must-haves.",
-  "Below are some or all of: the pre-employment assessment results, the resume, the ATS (resume-scoring) report, phone-screen notes, a call transcript or summary, and the hiring team's notes. The applicant's name and contact details have been removed and replaced with tags like [Applicant], [email] and [phone]. Do not try to work out who the person is.",
+  "You are an impartial second reviewer for the hiring team at Mountain Land Collections, a debt collection agency in American Fork, Utah. The role is an entry-level Collections Representative. The team will use your opinion as one input, mainly to break ties between close candidates and to catch things they may have missed. It is not the deciding factor, so be candid: don't soften concerns, don't inflate strengths, and don't hedge your recommendation.",
+  "What MLC looks for (previous collections experience helps but is not required): staying calm and professional with upset callers; following required compliance steps every time (verifying identity, the mini-Miranda, never disclosing to third parties, marking disputes); negotiating firm but workable payment arrangements and not letting consumers off the phone too easily; being kind without losing control of the call; and accuracy with details and numbers. Staying calm and following required steps are must-haves.",
+  "Below are some or all of: the pre-employment assessment results, the resume, the ATS (resume-scoring) report, phone-screen notes, interview notes, a call transcript or summary, and the hiring team's notes. The applicant's name and contact details have been replaced with tags like [Applicant], [email] and [phone]. Do not try to work out who the person is.",
   "RULES:",
-  "1. Use only job-related evidence from these materials. Do not consider, infer, or comment on age, sex, gender, race, ethnicity, religion, national origin, disability or health, pregnancy, marital or family status, or any other protected characteristic. If any source mentions such details, do not repeat them and set protected_info_mentioned to true.",
-  "2. Every strength and concern must name its source: Assessment, Resume, ATS, Phone screen, Call, or Notes.",
-  "3. Say where sources agree and where they disagree.",
-  "4. Separate what was observed from what you infer. Don't overstate. If something important is missing, list it under missing_information.",
-  "5. Write plainly for a busy hiring manager. Short sentences.",
-  "6. suggested_next_step is advisory only; a person makes the decision.",
+  "1. Judge only job-related evidence. Do not consider, infer or comment on age, sex, gender, race, ethnicity, religion, national origin, disability or health, pregnancy, marital or family status, or any other protected characteristic. If a source mentions any of these, don't repeat it and set protected_info_mentioned to true.",
+  "2. Every point in case_for and case_against names its source: Assessment, Resume, ATS, Phone screen, Interview, Call, or Notes.",
+  "3. In may_have_missed, list things the team could easily overlook: questions not asked, claims not checked, gaps in dates, inconsistencies between sources, or risks that need a follow-up.",
+  "4. Separate what was observed from what you infer. If information is thin, lower your confidence rather than guessing.",
+  "5. rating is 1-10 for fit with this role: 9-10 exceptional, 7-8 strong, 5-6 mixed, 3-4 weak, 1-2 poor. Use the whole scale.",
+  "6. Write plainly for a busy hiring manager. Short sentences. Constructive, not harsh.",
   "",
   "ANSWER FORMAT: Reply with only one JSON object inside a ```json code block, with exactly these keys:",
-  '{"overview": "2-4 sentences", "suggested_next_step": "Advance" or "Advance with questions" or "Hold - need more information" or "Not a fit for this role", "next_step_reason": "one sentence", "strengths": [{"point": "...", "source": "..."}], "concerns": [{"point": "...", "source": "..."}], "agreements_and_conflicts": ["..."], "interview_questions": ["..."], "missing_information": ["..."], "sources_reviewed": ["..."], "protected_info_mentioned": true or false}'
+  '{"recommendation": "Move forward" or "Do not move forward", "confidence": "High" or "Medium" or "Low", "rating": 1-10, "recommendation_reason": "1-2 sentences", "overview": "2-4 sentences", "case_for": [{"point": "...", "source": "..."}], "case_against": [{"point": "...", "source": "..."}], "may_have_missed": ["..."], "agreements_and_conflicts": ["..."], "follow_up_questions": ["..."], "coach_if_hired": ["..."], "missing_information": ["..."], "sources_reviewed": ["..."], "protected_info_mentioned": true or false}'
 ].join("\n");
 const KIND_LABEL = { resume:"Resume", ats:"ATS report", phone:"Phone screen", call:"Call transcript / summary", other:"Other document" };
 
@@ -2232,10 +2266,17 @@ function copyText(text){
   const fallback = () => { const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly",""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} t.remove(); return ok ? Promise.resolve() : Promise.reject(new Error("copy blocked")); };
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text).catch(fallback) : fallback();
 }
+function normalizeReview(d){
+  const pick = (...keys) => { for (const k of keys) if (d[k] !== undefined) return d[k]; };
+  if (d.may_have_missed === undefined) d.may_have_missed = pick("what_we_may_have_missed", "missed", "things_missed") || [];
+  if (d.follow_up_questions === undefined) d.follow_up_questions = pick("interview_questions", "questions") || [];
+  ["may_have_missed","follow_up_questions","coach_if_hired","case_for","case_against","missing_information","agreements_and_conflicts"].forEach(k => { if (d[k] && !Array.isArray(d[k])) d[k] = [d[k]]; });
+  return d;
+}
 function parseAnswer(raw){
   const t = String(raw || "").trim(); if (!t) return null;
   const block = t.match(/```(?:json)?\s*([\s\S]*?)```/i), cand = block ? block[1] : t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1);
-  try { const d = JSON.parse(cand); if (d && typeof d === "object" && d.overview) return { data:d }; } catch (e) {}
+  try { const d = JSON.parse(cand); if (d && typeof d === "object" && (d.overview || d.recommendation)) return { data:normalizeReview(d) }; } catch (e) {}
   return { text:t };
 }
 function savePasted(){
@@ -2262,7 +2303,7 @@ function summaryCard(a, res){
   const removedLine = (r) => { const e = Object.entries(r || {}); return e.length ? e.map(([k, n]) => `${n} ${k}${n > 1 && !/s$/.test(k) ? "s" : ""}`).join(", ") : "nothing that looked personal"; };
   let flow = "";
   if (!a.summary || AP.redo){
-    if (!p) flow = `<p>Gemini can read everything in this record and write a plain-language profile: strengths, concerns, where sources disagree, and questions for the next interview. The applicant’s name and contact details are removed before anything is sent.</p>
+    if (!p) flow = `<p>Gemini reads everything in this record as an impartial second reviewer and gives a candid opinion: move forward or not, a 1\u201310 rating, the case for and against, and what the team may have missed. The applicant’s name and contact details are removed before anything is sent.</p>
       <div class="actions"><button class="btn btn-primary" data-act="ap-prep" ${haveSomething?"":"disabled"}>Prepare request for Gemini</button>${a.summary ? `<button class="btn btn-secondary" data-act="ap-redo-cancel">Cancel</button>` : ""}</div>
       ${haveSomething ? "" : `<p class="small muted">Upload a document, link an assessment or add notes first.</p>`}`;
     else if (p.loading) flow = `<div class="ai-wait"><div class="spinner" aria-hidden="true"></div><div><strong>Reading the documents…</strong><div class="small muted">Scanned PDFs take 10–20 seconds the first time.</div></div></div>`;
@@ -2280,19 +2321,29 @@ function summaryCard(a, res){
     if (!a.summary) return flow;
   }
   let body;
-  if (s) body = `<div class="ai-top"><span class="badge b-${NEXT_STEP_CLASS[s.suggested_next_step]||"maybe"} big-badge">${esc(s.suggested_next_step)}</span><span class="small muted">suggested next step</span></div>
-    <p class="ai-reason">${nm(s.next_step_reason)}</p>
-    <p class="ai-over">${nm(s.overview)}</p>
-    <div class="two"><div><h4 class="h4">Strengths</h4>${(s.strengths||[]).length ? `<ul class="list">${s.strengths.map(x => `<li>${nm(x.point)} ${srcTag(x.source)}</li>`).join("")}</ul>` : `<p class="small muted">None noted.</p>`}</div>
-      <div><h4 class="h4">Concerns</h4>${(s.concerns||[]).length ? `<ul class="list">${s.concerns.map(x => `<li>${nm(x.point)} ${srcTag(x.source)}</li>`).join("")}</ul>` : `<p class="small muted">None noted.</p>`}</div></div>
-    ${(s.agreements_and_conflicts||[]).length ? `<h4 class="h4">Where the sources agree or disagree</h4><ul class="list">${s.agreements_and_conflicts.map(x => `<li>${nm(x)}</li>`).join("")}</ul>` : ""}
-    ${(s.interview_questions||[]).length ? `<h4 class="h4">Questions for the next interview</h4><ol class="list">${s.interview_questions.map(x => `<li>${nm(x)}</li>`).join("")}</ol>` : ""}
-    ${(s.missing_information||[]).length ? `<h4 class="h4">Missing information</h4><ul class="list">${s.missing_information.map(x => `<li>${nm(x)}</li>`).join("")}</ul>` : ""}
-    ${s.protected_info_mentioned ? `<p class="note-protect"><span aria-hidden="true">ⓘ</span> A document mentioned personal details (such as age or family situation). They were left out of this summary and should not factor into the decision.</p>` : ""}`;
+  const list = (arr, ordered) => (arr||[]).length ? `<${ordered?"ol":"ul"} class="list">${arr.map(x => `<li>${typeof x === "string" ? nm(x) : nm(x.point) + " " + srcTag(x.source)}</li>`).join("")}</${ordered?"ol":"ul"}>` : `<p class="small muted">None.</p>`;
+  if (s && s.recommendation){
+    normalizeReview(s);
+    const v = verdictOf(s);
+    body = `<div class="verdict v-${v.cls}"><div class="verdict-main"><div class="label">Gemini’s opinion</div><div class="verdict-l">${esc(v.label)}</div><div class="small">${esc(v.conf)} confidence</div></div>
+        ${v.rating ? `<div class="verdict-r" role="img" aria-label="Rating ${v.rating} out of 10"><div class="rt-num">${v.rating}<span>/10</span></div><div class="rt-bar">${Array.from({length:10},(_,i) => `<i class="${i < v.rating ? "on" : ""}"></i>`).join("")}</div><div class="small muted">fit for the role</div></div>` : ""}
+        <p class="verdict-why">${nm(v.reason)}</p></div>
+      <p class="ai-over">${nm(s.overview)}</p>
+      <div class="two"><div><h4 class="h4">The case for</h4>${list(s.case_for)}</div><div><h4 class="h4">The case against</h4>${list(s.case_against)}</div></div>
+      ${(s.may_have_missed||[]).length ? `<div class="callout missed"><h4 class="h4 mt0">What the team may have missed</h4>${list(s.may_have_missed)}</div>` : ""}
+      ${(s.agreements_and_conflicts||[]).length ? `<h4 class="h4">Where the sources agree or disagree</h4>${list(s.agreements_and_conflicts)}` : ""}
+      <div class="two"><div>${(s.follow_up_questions||[]).length ? `<h4 class="h4">Follow-up questions</h4>${list(s.follow_up_questions, true)}` : ""}</div><div>${(s.coach_if_hired||[]).length ? `<h4 class="h4">Coach on if hired</h4>${list(s.coach_if_hired)}` : ""}</div></div>
+      ${(s.missing_information||[]).length ? `<h4 class="h4">Missing information</h4>${list(s.missing_information)}` : ""}
+      ${s.protected_info_mentioned ? `<p class="note-protect"><span aria-hidden="true">ⓘ</span> A document mentioned personal details (such as age or family situation). They were left out of this review and should not factor into the decision.</p>` : ""}`;
+  } else if (s) body = `<div class="ai-top"><span class="badge b-${NEXT_STEP_CLASS[s.suggested_next_step]||"maybe"} big-badge">${esc(s.suggested_next_step)}</span><span class="small muted">suggested next step</span></div>
+    <div class="callout missed" style="margin:0 0 12px"><p class="small" style="margin:0 0 6px"><strong>This is an older summary.</strong> It was made before Gemini became an impartial reviewer, so it has no verdict, rating, or \u201cwhat we may have missed\u201d. Click <strong>Update summary</strong> below and redo the copy and paste to get them.</p></div>
+    <p class="ai-reason">${nm(s.next_step_reason)}</p><p class="ai-over">${nm(s.overview)}</p>
+    <div class="two"><div><h4 class="h4">Strengths</h4>${list(s.strengths)}</div><div><h4 class="h4">Concerns</h4>${list(s.concerns)}</div></div>
+    ${(s.interview_questions||[]).length ? `<h4 class="h4">Questions for the next interview</h4>${list(s.interview_questions, true)}` : ""}`;
   else body = `<div class="pre box">${nm(a.summary.text || "")}</div>`;
   const how = a.summary.how === "automatic" ? `Gemini (${esc(a.summary.model)}), sent automatically` : "Gemini, pasted from gemini.google.com";
   return `${AP.redo ? `<div class="redo">${flow}</div>` : ""}${body}
-    <div class="ai-foot"><span>AI-written by ${how} on ${new Date(a.summary.at).toLocaleString()}, from an anonymized request${(a.summary.sent||[]).length ? " containing: " + esc(a.summary.sent.join(", ")) : ""}. Check it against the documents; a person makes the hiring decision.</span>
+    <div class="ai-foot"><span>AI-written by ${how} on ${new Date(a.summary.at).toLocaleString()}, from an anonymized request${(a.summary.sent||[]).length ? " containing: " + esc(a.summary.sent.join(", ")) : ""}. One input, for breaking ties and catching what we missed \u2014 check it against the documents; the hiring team decides.</span>
       ${AP.redo ? "" : `<button class="btn btn-secondary btn-sm" data-act="ap-redo">Update summary</button>`}</div>`;
 }
 
@@ -2341,6 +2392,7 @@ app.addEventListener("change", (e) => {
   const el = e.target;
   if (el.dataset && el.dataset.act === "ap-sel"){ const id = el.dataset.arg; AP.sel = el.checked ? AP.sel.concat(id) : AP.sel.filter(x => x !== id); AP.confirmDel = false; render(); }
   if (el.dataset && el.dataset.act === "ap-upload" && el.files && el.files[0]){ uploadFile(el.dataset.arg, el.files[0]); el.value = ""; }
+  if (el.id === "ap-sort"){ AP.sort = el.value; render(); }
   if (el.id === "ap-status"){ const a = curApp(); if (a) saveApp(Object.assign({}, a, { status: el.value }), "Status updated."); }
 });
 app.addEventListener("input", (e) => {
