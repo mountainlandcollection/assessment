@@ -373,6 +373,17 @@ p{margin:0 0 12px}
 .gb-line{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:8px;align-items:center}
 .gb-v{font-size:12px;font-weight:700;color:var(--navy)}
 .list-chart{margin-bottom:20px}
+.search{flex:1 1 280px;max-width:420px}.search .input{padding:7px 12px}
+.toolbar{align-items:center}
+.bulkbar{position:sticky;top:0;z-index:15;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;margin:0 0 12px;border-radius:8px;background:var(--navy);color:#fff;font-size:14px;box-shadow:var(--shadow)}
+.bulkbar .btn-secondary{background:#fff}
+.bulkbar.danger{background:var(--danger-bg);color:#7a1a12;border:1px solid #f3c0bb}
+.bulk-b{display:flex;gap:8px;flex-wrap:wrap}
+.tbl tr.sel td{background:var(--primary-50)}
+.tbl input[type=checkbox]{width:18px;height:18px;accent-color:var(--primary)}
+.syncbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 14px;border-radius:8px;border:1px solid var(--primary-100);background:var(--primary-50);font-size:14px;margin:0 0 14px}
+.syncbar.ok{background:var(--ok-bg);border-color:#b7dcc6;color:#174f33}
+.syncbar.warn{background:var(--warn-bg);border-color:#efd59a;color:var(--warn)}
 .chart.card-pad{padding:22px 26px}
 @media (max-width:900px){
   .topbar-in,.stepbar-in{padding:10px 16px}
@@ -831,7 +842,7 @@ const SCREEN = {
 };
 
 
-const TYPING_SAMPLE = "Thank you for calling. Before we review the balance on your account, I need to confirm a few details so I know I am speaking with the right person. Once that is done, I can walk you through the charges line by line and explain what your options are. If today is not a good time, I am happy to schedule a call back at a time that works better for you.";
+const TYPING_SAMPLE = "Thank you for calling Mountain Land Collections. Before we review the balance on your account, I need to confirm a few details so I know I am speaking with the right person. Once that is done, I can walk you through each charge and explain your options. Your current balance is $1,248.60, and the last payment we received was on March 14. If you are not able to pay the full amount today, we can look at a monthly arrangement that fits your budget. I will confirm the payment amount and the date with you before we finish, and you will receive a written confirmation by email. If today is not a good time, I am happy to schedule a call back at a time that works better for you. Is there anything else I can help you with today?";
 
 /* ===================== SCORING ENGINE ===================== */
 const DEFAULT_SETTINGS = {
@@ -992,12 +1003,33 @@ function computeReport(res, settings){
            confidence, confReasons:reasons, red, strengths, weaknesses, training, level3 };
 }
 
+/* Typing: align what was typed with the passage (edit distance), so one missed
+   or extra character counts as one error instead of shifting everything after it. */
+function editToPrefix(a, b){
+  // smallest edit distance between sequence a and any prefix of sequence b
+  let prev = new Array(b.length + 1); for (let j=0;j<=b.length;j++) prev[j] = j;
+  for (let i=1;i<=a.length;i++){
+    const cur = new Array(b.length + 1); cur[0] = i;
+    for (let j=1;j<=b.length;j++) cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    prev = cur;
+  }
+  return Math.min.apply(null, prev);
+}
 function typingStats(t){
-  if (!t || t.skipped) return { skipped:true, chars:0, correct:0, errors:0, acc:0, words:0, grossWpm:0, netWpm:0 };
-  const typed = t.text || "", n = typed.length; let correct = 0;
-  for (let i=0;i<n;i++) if (typed[i] === TYPING_SAMPLE[i]) correct++;
-  return { skipped:false, chars:n, correct, errors:n-correct, acc: n ? Math.round(correct/n*100) : 0,
-           words: typed.trim() ? typed.trim().split(/\s+/).length : 0, grossWpm: Math.round(n/5), netWpm: Math.round(correct/5) };
+  if (!t || t.skipped) return { skipped:true, chars:0, correct:0, errors:0, acc:0, words:0, grossWpm:0, netWpm:0, secs:0 };
+  const typed = (t.text || "").replace(/\s+/g, " ").replace(/^ /, ""), n = typed.length;
+  if (!n) return { skipped:false, chars:0, correct:0, errors:0, acc:0, words:0, grossWpm:0, netWpm:0, secs:0 };
+  const target = TYPING_SAMPLE.slice(0, Math.min(TYPING_SAMPLE.length, n + 40));
+  const charErr = editToPrefix(typed, target);
+  const tw = typed.trim().split(" "), sw = TYPING_SAMPLE.split(" ").slice(0, tw.length + 10);
+  // the last word may be cut off mid-word when time runs out; don't count it as an error
+  const lastPartial = TYPING_SAMPLE.split(" ").some(w => w !== tw[tw.length-1] && w.startsWith(tw[tw.length-1]));
+  const wordErr = editToPrefix(lastPartial ? tw.slice(0, -1) : tw, sw);
+  const secs = Math.min(60, Math.max(15, (t.ms || 60000) / 1000)), mins = secs / 60;
+  const gross = (n / 5) / mins;
+  return { skipped:false, chars:n, correct: Math.max(0, n - charErr), errors: wordErr, charErrors: charErr,
+           acc: Math.max(0, charErr ? Math.min(99, Math.floor(100 * (n - charErr) / n)) : 100), words: tw.length,
+           grossWpm: Math.round(gross), netWpm: Math.max(0, Math.round(gross - wordErr / mins)), secs: Math.round(secs) };
 }
 
 function wordCount(s){ return (s||"").trim() ? s.trim().split(/\s+/).length : 0; }
@@ -1019,7 +1051,7 @@ function reportText(res, settings){
   CATS.forEach(c => L.push("  " + c.label + ": " + (R.pct[c.id] === null ? "—" : R.pct[c.id] + "%") + (c.must ? " (must-pass " + settings.must[c.id] + "%)" : "")));
   L.push("");
   L.push("Situational judgment " + R.indices.sj + "% · Critical thinking " + R.indices.ct + "% · Learning & rule use " + R.indices.lp + "% · Reliability " + R.indices.rel + "%");
-  L.push("Typing: " + (T.skipped ? "not taken (phone/tablet version)" : T.netWpm + " net WPM, " + T.acc + "% accuracy"));
+  L.push("Typing: " + (T.skipped ? "not taken (phone/tablet version)" : T.netWpm + " net WPM (" + T.grossWpm + " raw), " + T.acc + "% accuracy, " + T.errors + " word errors over " + T.secs + " sec"));
   L.push("Answered: " + R.answered + "/" + R.totalItems + " · Time used: " + Math.floor((res.elapsedSec||0)/60) + "m " + ((res.elapsedSec||0)%60) + "s" + (res.timedOut ? " (time limit reached)" : ""));
   if (R.red.length){ L.push(""); L.push("SERIOUS-CONCERN RESPONSES"); R.red.forEach(r => L.push("  " + r.id + ": " + r.text)); }
   L.push(""); L.push("CONFIDENCE NOTES"); (R.confReasons.length ? R.confReasons : ["None."]).forEach(x => L.push("  " + x));
@@ -1031,10 +1063,10 @@ if (false) module.exports = { DEFAULT_SETTINGS, mergeSettings, buildForm, makeIn
 /* ===================== APP ===================== */
 const STORE_KEY = "mlc_rep_assessment_v1";
 let STORAGE_OK = true;
-function loadStore(){ try { const s = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); return { results: Array.isArray(s.results) ? s.results : [], settings: s.settings || null }; } catch(e){ STORAGE_OK = false; return { results:[], settings:null }; } }
+function loadStore(){ try { const s = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); return { results: Array.isArray(s.results) ? s.results : [], settings: s.settings || null, hidden: Array.isArray(s.hidden) ? s.hidden : [] }; } catch(e){ STORAGE_OK = false; return { results:[], settings:null, hidden:[] }; } }
 const store = loadStore();
 let settings = mergeSettings(store.settings);
-function saveStore(){ try { localStorage.setItem(STORE_KEY, JSON.stringify({ results: store.results, settings })); } catch(e){ STORAGE_OK = false; } }
+function saveStore(){ try { localStorage.setItem(STORE_KEY, JSON.stringify({ results: store.results, settings, hidden: store.hidden })); } catch(e){ STORAGE_OK = false; } }
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const fmtClock = (s) => { s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
@@ -1135,7 +1167,7 @@ function submit(timedOut){
     ref: st.ref, name: st.name.trim(), req: st.req.trim(), date: new Date().toISOString(), mobile: st.mobile, form: st.form,
     elapsedSec: Math.round(Math.min(Date.now() - st.startedAt, settings.timeLimit*60000)/1000), timedOut: !!timedOut,
     items: scoredItems(), reserves: st.reserves.slice(),
-    typing: st.mobile ? { skipped:true } : { text: st.typing.text },
+    typing: st.mobile ? { skipped:true } : { text: st.typing.text, ms: st.typing.started ? Math.min(60000, (st.typing.done ? st.typing.dl : (st.typing.last || Date.now())) - st.typing.t0) : 0 },
     notes:"", sent:"pending", device: DEVICE
   };
   store.results.unshift(res); saveStore();
@@ -1156,7 +1188,8 @@ function transmit(res){
     timeUsed: Math.floor(res.elapsedSec/60) + "m " + (res.elapsedSec%60) + "s", answered: R.answered + "/" + R.totalItems, device: res.device, report: text,
     composure: R.pct.composure + "%", compliance: R.pct.compliance + "%", negotiation: R.pct.negotiation + "%", empathy: R.pct.empathy + "%",
     detail: R.pct.detail + "%", communication: R.pct.comm + "%", confidence: R.confidence,
-    concerns: R.red.map(r => r.id).join(", ")
+    concerns: R.red.map(r => r.id).join(", "),
+    data: JSON.stringify(Object.assign({}, res, { sent:"sent" }))
   };
   res.sent = "sending"; saveStore();
   const jobs = [];
@@ -1329,7 +1362,7 @@ function viewQuestion(id, idx, n, isLocked){
 }
 
 function viewTyping(){
-  const T = st.typing, s = typingStats({ text:T.text });
+  const T = st.typing, s = { words: wordCount(T.text), chars: T.text.length };
   return `<div class="split typing"><section class="card qcard"><p class="qnum">Copy the passage exactly</p>
     <div class="passage" data-noclip>${esc(TYPING_SAMPLE)}</div>
     <label for="type-box" class="field-l">Type here</label>
@@ -1392,7 +1425,7 @@ const pctTxt = (p) => p === null || p === undefined ? "—" : p + "%";
 
 function viewAdmin(){
   const A = st.admin;
-  const tabs = [["list","Candidates"],["cmp","Compare" + (A.cmp.length ? " (" + A.cmp.length + ")" : "")],["settings","Settings"],["guide","Administrator guide"]];
+  const tabs = [["list","Candidates"],["cmp","Compare" + (A.cmp.length ? " (" + Math.min(4, A.cmp.length) + ")" : "")],["settings","Settings"],["guide","Administrator guide"]];
   let body = "";
   if (A.view) body = viewReport(store.results.find(r => r.ref === A.view));
   else if (A.tab === "list") body = viewList();
@@ -1407,17 +1440,50 @@ function viewAdmin(){
 }
 
 function viewList(){
-  const rs = store.results;
-  const rows = rs.map(r => { const R = computeReport(r, settings); return `<tr>
-    <td><input type="checkbox" id="cmp-${esc(r.ref)}" data-act="cmp" data-arg="${esc(r.ref)}" ${st.admin.cmp.includes(r.ref)?"checked":""} aria-label="Compare ${esc(r.name||"Unnamed")}"></td>
-    <td>${new Date(r.date).toLocaleDateString()}</td><td><button class="link strong" data-act="view" data-arg="${esc(r.ref)}">${esc(r.name||"Unnamed")}</button><div class="small">${esc(r.req||"")}</div></td>
-    <td class="num">${R.overall}</td><td>${clsBadge(R)}</td><td>${R.confidence}</td>
-    <td>${({ sent:`<span class="pill pill-ok">Sent</span>`, failed:`<span class="pill pill-warn">Not sent</span>`, sending:"Sending\u2026", pending:"Pending", off:"Off" })[r.sent] || esc(r.sent)}</td></tr>`; }).join("");
-  return `<div class="toolbar no-print"><button class="btn btn-ghost sm" data-act="csv">Export CSV</button><button class="btn btn-ghost sm" data-act="backup">Export backup</button>
+  const A = st.admin, q = (A.q || "").trim().toLowerCase();
+  const all = store.results;
+  const rs = q ? all.filter(r => ((r.name||"") + " " + (r.req||"") + " " + r.ref).toLowerCase().includes(q)) : all;
+  const allSel = rs.length && rs.every(r => A.cmp.includes(r.ref));
+  const sentPill = (s) => ({ sent:`<span class="pill pill-ok">Sent</span>`, failed:`<span class="pill pill-warn">Not sent</span>`, sending:"Sending…", pending:"Pending", off:"Off" })[s] || esc(s);
+  const rows = rs.map(r => { const R = computeReport(r, settings), on = A.cmp.includes(r.ref); return `<tr class="${on ? "sel" : ""}">
+    <td><input type="checkbox" id="sel-${esc(r.ref)}" data-act="cmp" data-arg="${esc(r.ref)}" ${on?"checked":""} aria-label="Select ${esc(r.name||"Unnamed")}"></td>
+    <td>${new Date(r.date).toLocaleDateString()}</td><td><button class="link strong" data-act="view" data-arg="${esc(r.ref)}">${esc(r.name||"Unnamed")}</button><div class="small muted">${esc(r.req||"")}</div></td>
+    <td class="num">${R.overall}</td><td>${clsBadge(R)}</td><td>${R.confidence}</td><td>${sentPill(r.sent)}</td></tr>`; }).join("");
+  const n = A.cmp.length;
+  const bulk = !n ? "" : A.confirmDel
+    ? `<div class="bulkbar danger" role="alert"><span><strong>Delete ${n} candidate${n>1?"s":""}?</strong> ${st.sync && st.sync.state === "ok" ? "They’ll be removed from this computer and from the Google Sheet, so they disappear on every computer." : "They’ll be removed from this computer. (You’re not connected to the Google Sheet, so copies there stay.)"} This can’t be undone.</span><span class="bulk-b"><button class="btn btn-danger btn-sm" data-act="bulk-del-yes">Yes, delete ${n}</button><button class="btn btn-secondary btn-sm" data-act="bulk-del-no">Cancel</button></span></div>`
+    : `<div class="bulkbar"><span><strong>${n} selected</strong></span><span class="bulk-b"><button class="btn btn-secondary btn-sm" data-act="tab" data-arg="cmp">Compare${n > 4 ? " first 4" : ""}</button><button class="btn btn-danger btn-sm" data-act="bulk-del">Delete selected</button><button class="btn btn-secondary btn-sm" data-act="sel-none">Clear selection</button></span></div>`;
+  return `${syncBanner()}<div class="toolbar no-print"><div class="search"><label for="list-search" class="sr">Search candidates</label><input id="list-search" class="input" type="search" placeholder="Search by name, position or reference" value="${esc(A.q||"")}"></div>
+    <button class="btn btn-ghost sm" data-act="csv">Export CSV</button><button class="btn btn-ghost sm" data-act="backup">Export backup</button>
     <label class="btn btn-ghost sm" for="import-file">Import backup</label><input id="import-file" type="file" accept="application/json" class="sr" data-act="import"></div>
-    ${rs.length ? listChart() : ""}
-    ${rs.length ? `<div class="tablewrap"><table class="tbl"><thead><tr><th scope="col"><span class="sr">Compare</span></th><th scope="col">Date</th><th scope="col">Candidate</th><th scope="col">Overall</th><th scope="col">Classification</th><th scope="col">Confidence</th><th scope="col">Sent</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="small">Tick up to four candidates, then open Compare.</p>` : `<p class="muted">No candidates yet. Results saved on this computer will appear here.</p>`}`;
+    ${all.length && !q ? listChart() : ""}
+    ${bulk}
+    ${rs.length ? `<div class="tablewrap"><table class="tbl"><thead><tr><th scope="col"><input type="checkbox" id="sel-all" data-act="sel-all" ${allSel?"checked":""} aria-label="Select all${q ? " matching" : ""} candidates"></th><th scope="col">Date</th><th scope="col">Candidate</th><th scope="col">Overall</th><th scope="col">Classification</th><th scope="col">Confidence</th><th scope="col">Sent</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="small muted">${rs.length} candidate${rs.length===1?"":"s"}${q ? " match" + (rs.length===1?"es":"") + " your search" : ""}. Tick candidates to compare or delete them; the box at the top selects everyone shown.</p>`
+    : all.length ? `<p class="muted">No candidates match “${esc(A.q)}”.</p>` : `<p class="muted">No candidates yet.</p>`}`;
+}
+
+/* ---------- deleting ---------- */
+function deleteRefs(refs){
+  const A = st.admin, set = new Set(refs);
+  store.results = store.results.filter(r => !set.has(r.ref));
+  refs.forEach(ref => { if (!store.hidden.includes(ref)) store.hidden.push(ref); });
+  A.cmp = A.cmp.filter(x => !set.has(x)); A.confirmDel = false; A.del = null;
+  if (A.view && set.has(A.view)) A.view = null;
+  saveStore();
+  const sheet = (settings.sheet || "").trim(), online = st.sync && st.sync.state === "ok" && st.sheetKey;
+  if (sheet && online){
+    A.msg = `Deleting ${refs.length} candidate${refs.length>1?"s":""} from the Google Sheet…`;
+    fetch(sheet, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify({ action:"delete", key: st.sheetKey, refs }) })
+      .then(() => new Promise(res => setTimeout(res, 1500)))
+      .then(() => fetchSheet(st.sheetKey))
+      .then(list => { const left = list.filter(r => set.has(r.ref)).length; mergeRemote(list, list.deleted);
+        A.msg = left ? `Deleted on this computer, but ${left} still in the Google Sheet — make sure the Sheet’s script is the latest version.` : `Deleted ${refs.length} candidate${refs.length>1?"s":""} from this computer and the Google Sheet.`; render(); })
+      .catch(() => { A.msg = `Deleted on this computer. The Google Sheet couldn’t be reached, so delete those rows there by hand.`; render(); });
+  } else {
+    A.msg = `Deleted ${refs.length} candidate${refs.length>1?"s":""} from this computer.` + (sheet ? " Copies in the Google Sheet weren’t touched (sign in with the Sheet’s code to delete everywhere)." : "");
+  }
+  render();
 }
 
 function bar(p, must){
@@ -1497,6 +1563,7 @@ function plainSummary(r, R){
     `Answered ${R.answered} of ${R.totalItems} questions in ${Math.floor(r.elapsedSec/60)} minutes${r.timedOut ? " (ran out of time)" : ""}.`
   ];
   if (R.red.length) lines.push(`Chose <strong>${R.red.length}</strong> answer${R.red.length > 1 ? "s" : ""} that would cause real problems on a call (listed under Concerns).`);
+  { const T = typingStats(r.typing); lines.push(T.skipped ? "Typing test: not taken (phone or tablet version)." : T.chars === 0 ? "Typing test: nothing typed." : `Typing test: <strong>${T.netWpm} words per minute</strong> at ${T.acc}% accuracy.`); }
   lines.push(`How sure the results are: <strong>${R.confidence}</strong>${R.confReasons.length ? " — " + esc(R.confReasons[0]) : "."}`);
   return `<section class="plain"><h3 class="h3 mt0">What this means</h3><ul>${lines.map(l => `<li>${l}</li>`).join("")}</ul></section>`;
 }
@@ -1560,7 +1627,7 @@ function viewReport(r){
     const pct = Math.round(100 * its.reduce((a,i) => a + i.pts, 0) / (5*its.length));
     return `<tr><th scope="row">${SECTIONS[s].label}</th><td class="c">${its.length}</td><td class="c ok">${c.right}</td><td class="c part">${c.part}</td><td class="c bad">${c.wrong}</td><td class="c">${c.none}</td><td class="c"><strong>${pct}%</strong></td></tr>`;
   }).join("");
-  const typingLine = T.skipped ? "Not taken (phone/tablet version)" : T.chars === 0 ? "No typing recorded" : `${T.netWpm} net WPM · ${T.acc}% accuracy · ${T.errors} errors`;
+  const typingLine = T.skipped ? "Not taken (phone/tablet version)" : T.chars === 0 ? "No typing recorded" : `${T.netWpm} words per minute after errors (${T.grossWpm} raw) · ${T.acc}% accuracy · ${T.errors} word error${T.errors===1?"":"s"} · typed for ${T.secs} sec`;
 
   const concerns = [];
   R.mustFail.forEach(c => concerns.push(`Below the must-pass line in ${c.label} (${R.pct[c.id]}% vs ${settings.must[c.id]}%).`));
@@ -1608,7 +1675,7 @@ function viewReport(r){
 }
 
 function viewCompare(){
-  const rs = st.admin.cmp.map(ref => store.results.find(r => r.ref === ref)).filter(Boolean);
+  const rs = st.admin.cmp.map(ref => store.results.find(r => r.ref === ref)).filter(Boolean).slice(0, 4);
   if (!rs.length) return `<p class="muted">Tick candidates on the Candidates tab to compare them here.</p>`;
   const Rs = rs.map(r => computeReport(r, settings));
   const row = (label, f) => `<tr><th scope="row">${label}</th>${Rs.map((R,i) => `<td>${f(R, rs[i])}</td>`).join("")}</tr>`;
@@ -1646,6 +1713,8 @@ function viewGuide(){
   <h3 class="h3">Categories</h3>
   <div class="tablewrap"><table class="tbl"><thead><tr><th scope="col">Category</th><th scope="col">What it measures</th><th scope="col">Why it matters at MLC</th><th scope="col">Weight</th></tr></thead><tbody>
   ${CATS.map(c => `<tr><th scope="row">${esc(c.label)}${c.must ? " (must-pass)" : c.soft ? " (soft minimum)" : ""}</th><td>${esc(c.what)}</td><td>${esc(c.why)}</td><td>${settings.weights[c.id]}%</td></tr>`).join("")}</tbody></table></div>
+  <h3 class="h3">Seeing results from any computer</h3>
+  <p>Every finished assessment is sent to your Google Sheet in full. Sign in on any computer with the access code set in the Sheet\u2019s script (the ADMIN_KEY line) and the Candidates tab loads everyone from the Sheet, plus anything saved on that computer. The local code (Settings) only opens results saved on that one computer. To delete candidates, tick them on the Candidates tab (search, then the top box selects everyone shown) and choose Delete selected. When you’re signed in with the Sheet’s code, they’re removed from the Sheet and from every computer’s list; deleted references are logged on a “Deleted” tab in the Sheet.</p>
   <h3 class="h3">How scoring works</h3>
   <ul class="list">
   <li>Every scored item is worth 0–5. Scenario answers are graded: 5 excellent judgment, 3 acceptable, 2 weak, 1 poor, 0 seriously inappropriate (a compliance risk or a threat). Each option’s score and reason are in the item review.</li>
@@ -1735,8 +1804,13 @@ app.addEventListener("click", (e) => {
       window.location.href = "mailto:" + encodeURIComponent(settings.email) + "?subject=" + encodeURIComponent("MLC Rep Assessment — " + (r.name||"Unnamed") + " — " + R.cls) + "&body=" + encodeURIComponent(text); break; }
     case "resend": { const r = store.results.find(x => x.ref === A.view); A.msg = "Sending…"; transmit(r); render(); break; }
     case "del": A.del = A.view; render(); break;
-    case "del-yes": store.results = store.results.filter(r => r.ref !== A.view); A.cmp = A.cmp.filter(x => x !== A.view); saveStore(); A.view = null; A.del = null; A.msg = "Candidate deleted."; render(); break;
+    case "del-yes": deleteRefs([A.view]); break;
+    case "bulk-del": A.confirmDel = true; render(); break;
+    case "bulk-del-no": A.confirmDel = false; render(); break;
+    case "bulk-del-yes": deleteRefs(A.cmp.slice()); break;
+    case "sel-none": A.cmp = []; A.confirmDel = false; render(); break;
     case "csv": csvExport(); break;
+    case "sync": syncFromSheet(st.sheetKey); break;
     case "backup": download("MLC Assessment backup.json", "application/json", JSON.stringify({ app:"mlc-rep-assessment", v:1, results: store.results }, null, 1)); break;
     case "save-settings": saveSettings(); break;
     case "reset-settings": { const code = settings.adminCode; settings = mergeSettings(null); settings.adminCode = code; saveStore(); A.msg = "Defaults restored (administrator code kept)."; render(); break; }
@@ -1751,8 +1825,14 @@ app.addEventListener("change", (e) => {
   }
   if (el.dataset.act === "cmp"){
     const ref = el.dataset.arg, A = st.admin;
-    if (el.checked){ if (A.cmp.length >= 4){ el.checked = false; A.msg = "Compare up to four candidates at a time."; render(); return; } A.cmp.push(ref); } else A.cmp = A.cmp.filter(x => x !== ref);
+    if (el.checked){ if (!A.cmp.includes(ref)) A.cmp.push(ref); } else A.cmp = A.cmp.filter(x => x !== ref);
     A.msg = ""; render();
+  }
+  if (el.dataset.act === "sel-all"){
+    const A = st.admin, q = (A.q || "").trim().toLowerCase();
+    const shown = store.results.filter(r => !q || ((r.name||"") + " " + (r.req||"") + " " + r.ref).toLowerCase().includes(q)).map(r => r.ref);
+    A.cmp = el.checked ? Array.from(new Set(A.cmp.concat(shown))) : A.cmp.filter(x => !shown.includes(x));
+    A.confirmDel = false; A.msg = ""; render();
   }
   if (el.dataset.act === "import" && el.files && el.files[0]){
     const fr = new FileReader();
@@ -1764,14 +1844,15 @@ app.addEventListener("change", (e) => {
 });
 app.addEventListener("input", (e) => {
   const el = e.target;
+  if (el.id === "list-search"){ st.admin.q = el.value; st.admin.confirmDel = false; render(); const s = document.getElementById("list-search"); if (s){ s.focus(); s.setSelectionRange(s.value.length, s.value.length); } return; }
   if (el.id === "cand-name") st.name = el.value;
   if (el.id === "cand-req") st.req = el.value;
   if (el.id === "type-box"){
     const T = st.typing; if (T.done){ el.value = T.text; return; }
-    if (!T.started){ T.started = true; T.dl = Date.now() + 60000; }
-    T.text = el.value; const s = typingStats({ text:T.text });
+    if (!T.started){ T.started = true; T.t0 = Date.now(); T.dl = T.t0 + 60000; }
+    T.text = el.value; T.last = Date.now();
     const set = (id, v) => { const x = document.getElementById(id); if (x) x.textContent = v; };
-    set("tw", s.words); set("tc", s.chars); set("typehint", "Keep going until the minute is up.");
+    set("tw", wordCount(T.text)); set("tc", T.text.length); set("typehint", "Keep going until the minute is up.");
   }
 });
 app.addEventListener("keydown", (e) => { if (e.target.id === "gate-code" && e.key === "Enter") tryGate(); if (e.key === "Escape" && st.gate){ st.gate = false; render(); } });
@@ -1783,11 +1864,53 @@ window.addEventListener("keydown", (e) => { if ((e.key === "S" || e.key === "s")
 window.addEventListener("beforeunload", (e) => { if (st.screen === "test" || st.screen === "review" || st.screen === "orient"){ e.preventDefault(); e.returnValue = ""; } });
 
 function tryGate(){
-  const v = (document.getElementById("gate-code") || {}).value || "";
-  if (String(v).trim() !== String(settings.adminCode)){ st.gateErr = "Code not recognized."; render(); return; }
+  const v = String((document.getElementById("gate-code") || {}).value || "").trim();
   if (st.screen === "test" || st.screen === "review" || st.screen === "orient"){ st.gateErr = "Finish or submit the assessment first."; render(); return; }
-  st.gate = false; st.screen = "admin"; st.admin.tab = "list"; st.admin.view = st.gateNext || null; st.admin.msg = ""; render(); window.scrollTo(0,0);
+  if (!v){ st.gateErr = "Enter the administrator code."; render(); return; }
+  const openAdmin = () => { st.gate = false; st.screen = "admin"; st.admin.tab = "list"; st.admin.view = st.gateNext || null; st.admin.msg = ""; render(); window.scrollTo(0,0); };
+  if (v === String(settings.adminCode)){ st.sheetKey = v; openAdmin(); syncFromSheet(v, true); return; }
+  if (!(settings.sheet || "").trim()){ st.gateErr = "Code not recognized."; render(); return; }
+  st.gateErr = "Checking\u2026"; render();
+  fetchSheet(v).then(list => { st.sheetKey = v; mergeRemote(list, list.deleted); openAdmin(); })
+    .catch(err => { st.gateErr = err && err.message === "bad key" ? "Code not recognized." : "Code not recognized here, and the Google Sheet couldn\u2019t be reached to check it."; render(); });
 }
+
+/* ---------- shared results via the Google Sheet ---------- */
+function fetchSheet(key){
+  const url = (settings.sheet || "").trim();
+  if (!url) return Promise.reject(new Error("no sheet"));
+  return fetch(url + (url.includes("?") ? "&" : "?") + "action=list&key=" + encodeURIComponent(key), { method:"GET", redirect:"follow" })
+    .then(r => r.json())
+    .then(j => { if (!j || j.ok !== true){ throw new Error(j && j.error === "bad key" ? "bad key" : "bad response"); } const list = Array.isArray(j.results) ? j.results : []; list.deleted = Array.isArray(j.deleted) ? j.deleted : []; return list; });
+}
+function mergeRemote(list, deleted){
+  let added = 0;
+  if (Array.isArray(deleted) && deleted.length){ const d = new Set(deleted); store.results = store.results.filter(r => !d.has(r.ref)); deleted.forEach(x => { if (!store.hidden.includes(x)) store.hidden.push(x); }); }
+  list.forEach(r => {
+    if (!r || !r.ref || !Array.isArray(r.items) || store.hidden.includes(r.ref)) return;
+    const i = store.results.findIndex(x => x.ref === r.ref);
+    if (i === -1){ r.sent = "sent"; store.results.push(r); added++; }
+  });
+  store.results.sort((a,b) => new Date(b.date) - new Date(a.date));
+  saveStore();
+  st.sync = { state:"ok", when: new Date(), added, total: list.length };
+}
+function syncFromSheet(key, quiet){
+  if (!(settings.sheet || "").trim()){ st.sync = { state:"off" }; if (!quiet) render(); return; }
+  st.sync = { state:"loading" }; render();
+  fetchSheet(key || st.sheetKey || "").then(list => { mergeRemote(list, list.deleted); if (st.screen === "admin") render(); })
+    .catch(err => { st.sync = { state: err && err.message === "bad key" ? "key" : "error" }; if (st.screen === "admin") render(); });
+}
+function syncBanner(){
+  const s = st.sync || { state:"off" };
+  const btn = `<button class="btn btn-secondary btn-sm" data-act="sync">Refresh from Google Sheet</button>`;
+  if (s.state === "loading") return `<div class="syncbar"><span>Loading results from the Google Sheet\u2026</span></div>`;
+  if (s.state === "ok") return `<div class="syncbar ok"><span><strong>Showing everyone from the Google Sheet</strong> plus anything saved on this computer \u00b7 updated ${s.when.toLocaleTimeString([], { hour:"numeric", minute:"2-digit" })}${s.added ? " \u00b7 " + s.added + " new" : ""}</span>${btn}</div>`;
+  if (s.state === "key") return `<div class="syncbar warn"><span>Showing only results saved on this computer. The Google Sheet didn\u2019t accept this sign-in code \u2014 sign in with the code set in the Sheet\u2019s script to see everyone.</span></div>`;
+  if (s.state === "error") return `<div class="syncbar warn"><span>Showing only results saved on this computer \u2014 the Google Sheet couldn\u2019t be reached (no internet, or the Sheet script hasn\u2019t been updated yet).</span>${btn}</div>`;
+  return `<div class="syncbar warn"><span>Showing only results saved on this computer. Add the Google Sheet link under Settings to see results from every computer.</span></div>`;
+}
+
 function saveSettings(){
   const num = (id, d) => { const v = Number((document.getElementById(id)||{}).value); return isFinite(v) && v >= 0 ? v : d; };
   const str = (id, d) => { const el = document.getElementById(id); return el ? el.value.trim() : d; };
