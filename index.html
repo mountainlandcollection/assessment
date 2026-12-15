@@ -385,10 +385,61 @@ p{margin:0 0 12px}
 .syncbar.ok{background:var(--ok-bg);border-color:#b7dcc6;color:#174f33}
 .syncbar.warn{background:var(--warn-bg);border-color:#efd59a;color:var(--warn)}
 .chart.card-pad{padding:22px 26px}
+
+/* applicant database */
+.dchips{white-space:nowrap}
+.dchip{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;border:1px solid var(--border);color:var(--muted);margin:0 3px 3px 0;background:var(--card)}
+.dchip.on{background:var(--ok-bg);color:var(--ok);border-color:#b7dcc6}
+.newapp{margin-bottom:16px}
+.ap-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ap-rec .rep-top{align-items:flex-start}
+.ap-status{min-width:200px}
+.ap-card{border:1px solid var(--border);border-radius:8px;padding:18px 20px;margin-top:18px;background:var(--card)}
+.ap-card.ai{background:#f8fafd;border-color:var(--primary-100)}
+.ap-cols{gap:18px}.ap-cols .ap-card{margin-top:18px}
+.ap-assess{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.ap-card .chart-t{font-size:14px}
+.ap-card .hb-axis{display:none}
+.ap-card .hb-row{grid-template-columns:minmax(120px,190px) minmax(0,1fr) 150px}
+.h4{font-size:15px;font-weight:650;color:var(--navy);margin:18px 0 8px}
+.ai-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.big-badge{font-size:15px;padding:5px 14px}
+.ai-reason{font-weight:600;margin:6px 0 10px}
+.ai-over{font-size:16px;line-height:1.6;margin:0 0 6px}
+.srctag{display:inline-block;font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;background:var(--primary-50);color:var(--primary);border:1px solid var(--primary-100);margin-left:4px;white-space:nowrap}
+.note-protect{background:var(--warn-bg);border:1px solid #efd59a;color:var(--warn);border-radius:6px;padding:8px 12px;font-size:14px;margin:16px 0 0}
+.ai-foot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted);border-top:1px solid var(--border);margin-top:18px;padding-top:12px}
+.ai-foot span{flex:1 1 400px}
+.ai-wait{display:flex;gap:14px;align-items:center;padding:8px 0}
+.spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--primary-100);border-top-color:var(--primary);animation:spin 1s linear infinite;flex:0 0 auto}
+.spinner.sm{display:inline-block;width:14px;height:14px;border-width:2px;vertical-align:-2px;margin-right:4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}
+.doc-row{border-top:1px solid var(--border);padding:14px 0}
+.doc-row:first-of-type{border-top:none;padding-top:4px}
+.doc-h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.doc-files{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.doc-files li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:14px}
+.doc-ic{font-size:10px;font-weight:800;color:#fff;background:var(--navy);border-radius:3px;padding:2px 5px;min-width:30px;text-align:center}
+.doc-n{font-weight:600;flex:1 1 200px;overflow-wrap:anywhere}
+.doc-none{margin-top:6px}
+label.btn.is-disabled{opacity:.45;pointer-events:none}
+select.input{padding:8px 10px}
+
+.flow{margin:4px 0 0;padding:0;list-style:none;counter-reset:f;display:grid;gap:12px}
+.flow>li{counter-increment:f;position:relative;padding:14px 16px 14px 52px;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.flow>li::before{content:counter(f);position:absolute;left:14px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.flow-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.flow textarea{min-height:120px}
+.preview{margin-top:8px}.preview summary{cursor:pointer;color:var(--primary);font-size:14px;font-weight:600}
+.preview pre{white-space:pre-wrap;font:12px/1.5 var(--mono);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:12px;max-height:320px;overflow:auto;margin:8px 0 0}
+.redo{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.warn-note.small{margin-top:6px;padding:6px 10px}
 @media (max-width:900px){
   .topbar-in,.stepbar-in{padding:10px 16px}
   .page{padding:20px 16px 64px}
-  .glance,.hb-row,.gb-row{grid-template-columns:1fr}
+  .glance,.hb-row,.gb-row,.ap-grid,.ap-card .hb-row{grid-template-columns:1fr}
+  .flow>li{padding-left:16px;padding-top:46px}
   .sb-row{grid-template-columns:1fr 80px}.sb-l{grid-column:1/-1}
   .intro,.split,.split-wide,.two,.cats,.suits,.choices,.form-grid,.orient,.as-grid{grid-template-columns:1fr}
   .orient-head{flex-direction:column}.orient-timer{min-width:0;width:100%}
@@ -1425,9 +1476,10 @@ const pctTxt = (p) => p === null || p === undefined ? "—" : p + "%";
 
 function viewAdmin(){
   const A = st.admin;
-  const tabs = [["list","Candidates"],["cmp","Compare" + (A.cmp.length ? " (" + Math.min(4, A.cmp.length) + ")" : "")],["settings","Settings"],["guide","Administrator guide"]];
+  const tabs = [["apps","Applicants"],["list","Assessment results"],["cmp","Compare" + (A.cmp.length ? " (" + Math.min(4, A.cmp.length) + ")" : "")],["settings","Settings"],["guide","Administrator guide"]];
   let body = "";
   if (A.view) body = viewReport(store.results.find(r => r.ref === A.view));
+  else if (A.tab === "apps") body = viewApps();
   else if (A.tab === "list") body = viewList();
   else if (A.tab === "cmp") body = viewCompare();
   else if (A.tab === "settings") body = viewSettings();
@@ -1701,7 +1753,8 @@ function viewSettings(){
     <h3 class="h3">Timing (minutes)</h3>
     <div class="grid4">${n("t-total", settings.timeLimit, "Overall time limit", 'min="10" max="120"')}${n("t-orient", settings.orientMin, "Orientation", 'min="1" max="10"')}${n("t-sec2", settings.sec2Min, "Account screen section", 'min="2" max="20"')}</div>
     <h3 class="h3">Access & delivery</h3>
-    <div class="grid2">${t("a-code", settings.adminCode, "Administrator code", "password")}${t("a-email", settings.email, "Results email (for the Email report button)")}${t("a-fs", settings.formspree, "Formspree endpoint (leave blank to turn off)")}${t("a-sh", settings.sheet, "Google Sheet endpoint (leave blank to turn off)")}</div>
+    <div class="grid2">${t("a-code", settings.adminCode, "Administrator code", "password")}${t("a-email", settings.email, "Results email (for the Email report button)")}${t("a-fs", settings.formspree, "Formspree endpoint (leave blank to turn off)")}${t("a-sh", settings.sheet, "Google Sheet endpoint (leave blank to turn off)")}${t("a-model", settings.geminiModel||"", "Gemini model for applicant summaries (blank = the script\u2019s default, gemini-2.5-flash)")}</div>
+    <p class="small muted">Applicant summaries are written by Google Gemini through your Google Sheet\u2019s script, using the API key saved there. On Gemini\u2019s free tier, Google may use what\u2019s sent to improve its products; a paid key (billing turned on in Google AI Studio) avoids that.</p>
     <div class="row"><button type="button" class="btn btn-primary" data-act="save-settings">Save settings</button><button type="button" class="btn btn-ghost" data-act="reset-settings">Restore defaults</button></div>
     <p class="small">Settings are saved on this computer. Changing weights or minimums re-scores every saved candidate immediately.</p></form>`;
 }
@@ -1713,6 +1766,9 @@ function viewGuide(){
   <h3 class="h3">Categories</h3>
   <div class="tablewrap"><table class="tbl"><thead><tr><th scope="col">Category</th><th scope="col">What it measures</th><th scope="col">Why it matters at MLC</th><th scope="col">Weight</th></tr></thead><tbody>
   ${CATS.map(c => `<tr><th scope="row">${esc(c.label)}${c.must ? " (must-pass)" : c.soft ? " (soft minimum)" : ""}</th><td>${esc(c.what)}</td><td>${esc(c.why)}</td><td>${settings.weights[c.id]}%</td></tr>`).join("")}</tbody></table></div>
+  <h3 class="h3">Applicant database</h3>
+  <p>The Applicants tab keeps one record per applicant in your Google Sheet (an \u201cApplicants\u201d tab), with uploaded files in a Drive folder called \u201cMLC Applicant Files\u201d. Each record holds the linked assessment result, the resume, the ATS report and phone screen (print each to PDF), call transcripts or summaries, and the team\u2019s notes.</p>
+  <p><strong>Gemini summaries need no API key.</strong> \u201cPrepare request for Gemini\u201d turns every document into text (scanned PDFs too, using Drive\u2019s built-in text recognition), then removes the applicant\u2019s name, email, phone numbers, street addresses, Social Security numbers, dates of birth, ages and web links before anything leaves the page. You can see exactly what will be sent. Copy it into gemini.google.com, then paste Gemini\u2019s answer back. Gemini is told to use job-related evidence only, to ignore personal characteristics, and to name the source behind every point; its suggested next step is advisory. Automatic removal catches common patterns, not everything (an unusual nickname, for example), so glance at the preview before copying. Don\u2019t attach the original files in Gemini \u2014 they still contain personal details.</p>
   <h3 class="h3">Seeing results from any computer</h3>
   <p>Every finished assessment is sent to your Google Sheet in full. Sign in on any computer with the access code set in the Sheet\u2019s script (the ADMIN_KEY line) and the Candidates tab loads everyone from the Sheet, plus anything saved on that computer. The local code (Settings) only opens results saved on that one computer. To delete candidates, tick them on the Candidates tab (search, then the top box selects everyone shown) and choose Delete selected. When you’re signed in with the Sheet’s code, they’re removed from the Sheet and from every computer’s list; deleted references are logged on a “Deleted” tab in the Sheet.</p>
   <h3 class="h3">How scoring works</h3>
@@ -1793,7 +1849,7 @@ app.addEventListener("click", (e) => {
     case "open-gate": st.gate = true; st.gateErr = ""; st.gateNext = null; render(); break;
     case "gate-cancel": st.gate = false; render(); break;
     case "gate-ok": tryGate(); break;
-    case "admin-exit": st = Object.assign(freshState(), { admin: st.admin }); st.admin.view = null; render(); break;
+    case "admin-exit": Object.assign(AP, { list:null, view:null, sel:[], msg:"", err:"", busy:"", confirmDel:false, newOpen:false }); st.sheetKey = null; st.sync = null; st = Object.assign(freshState(), { admin: st.admin }); st.admin.view = null; render(); break;
     case "tab": A.tab = arg; A.view = null; A.msg = ""; render(); break;
     case "view": A.view = arg; A.del = null; A.msg = ""; A.rtab = "answers"; A.ansFilter = "all"; render(); window.scrollTo(0,0); break;
     case "rtab": A.rtab = arg; render(); break;
@@ -1867,7 +1923,7 @@ function tryGate(){
   const v = String((document.getElementById("gate-code") || {}).value || "").trim();
   if (st.screen === "test" || st.screen === "review" || st.screen === "orient"){ st.gateErr = "Finish or submit the assessment first."; render(); return; }
   if (!v){ st.gateErr = "Enter the administrator code."; render(); return; }
-  const openAdmin = () => { st.gate = false; st.screen = "admin"; st.admin.tab = "list"; st.admin.view = st.gateNext || null; st.admin.msg = ""; render(); window.scrollTo(0,0); };
+  const openAdmin = () => { st.gate = false; st.screen = "admin"; st.admin.tab = (settings.sheet||"").trim() && !st.gateNext ? "apps" : "list"; st.admin.view = st.gateNext || null; st.admin.msg = ""; render(); window.scrollTo(0,0); };
   if (v === String(settings.adminCode)){ st.sheetKey = v; openAdmin(); syncFromSheet(v, true); return; }
   if (!(settings.sheet || "").trim()){ st.gateErr = "Code not recognized."; render(); return; }
   st.gateErr = "Checking\u2026"; render();
@@ -1919,9 +1975,377 @@ function saveSettings(){
   settings.cutRecommend = num("c-rec", 75); settings.cutConsider = num("c-con", 60); settings.band = [num("b-lo", 50), num("b-hi", 75)];
   settings.timeLimit = Math.max(10, num("t-total", 30)); settings.sec2Min = Math.max(2, num("t-sec2", 6)); settings.orientMin = Math.max(1, num("t-orient", 3));
   settings.adminCode = str("a-code", settings.adminCode) || settings.adminCode; settings.email = str("a-email", settings.email);
-  settings.formspree = str("a-fs", settings.formspree); settings.sheet = str("a-sh", settings.sheet);
+  settings.formspree = str("a-fs", settings.formspree); settings.sheet = str("a-sh", settings.sheet); settings.geminiModel = str("a-model", settings.geminiModel||"");
   saveStore(); st.admin.msg = "Settings saved."; render(); window.scrollTo(0,0);
 }
+
+/* ===================== APPLICANT DATABASE (Google Sheet + Drive + Gemini) ===================== */
+const DOC_KINDS = [
+  { k:"resume", label:"Resume", accept:".pdf,.docx,.txt", hint:"PDF, Word or text" },
+  { k:"ats",    label:"ATS report", accept:".pdf", hint:"Print the ATS report to PDF" },
+  { k:"phone",  label:"Phone screen", accept:".pdf", hint:"Print the phone screen to PDF" },
+  { k:"call",   label:"Call transcript, summary or recording", accept:".pdf,.txt,.vtt,.docx,.mp3,.m4a,.wav", hint:"PDF, Word, text, or an audio file under 15 MB" },
+  { k:"other",  label:"Other documents", accept:".pdf,.docx,.txt,.png,.jpg,.jpeg", hint:"Anything else worth including" }
+];
+const APP_STATUSES = ["New","Phone screened","Assessment done","Interviewing","Offer made","Hired","Not selected","Withdrew"];
+const NEXT_STEP_CLASS = { "Advance":"yes", "Advance with questions":"maybe", "Hold - need more information":"maybe", "Not a fit for this role":"no" };
+const AP = { prep:null, redo:false, geminiApi:false, list:null, loading:false, err:"", view:null, newOpen:false, editOpen:false, sel:[], confirmDel:false, busy:"", msg:"", q:"" };
+
+function sheetReady(){ return !!((settings.sheet||"").trim() && st.sheetKey && st.sync && st.sync.state === "ok"); }
+function api(action, payload){
+  return fetch(settings.sheet.trim(), { method:"POST", redirect:"follow", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action, key: st.sheetKey }, payload || {})) })
+    .then(r => r.json()).then(j => { if (!j || !j.ok) throw new Error(j && j.error === "bad key" ? "The Sheet didn’t accept your sign-in code." : (j && j.error) || "No answer from the Google Sheet."); return j; });
+}
+function loadApplicants(){
+  if (!sheetReady()) return;
+  AP.loading = true; AP.err = ""; render();
+  api("app.list").then(j => { AP.list = j.applicants || []; AP.geminiApi = !!j.gemini; AP.loading = false; render(); })
+    .catch(e => { AP.loading = false; AP.err = "Couldn’t load applicants: " + e.message; render(); });
+}
+function putApplicant(a){ const i = AP.list.findIndex(x => x.id === a.id); if (i === -1) AP.list.unshift(a); else AP.list[i] = a; }
+function curApp(){ return (AP.list || []).find(a => a.id === AP.view); }
+const newId = () => "A" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random()*1296).toString(36).toUpperCase();
+const fmtSize = (n) => n > 1048576 ? (n/1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n/1024)) + " KB";
+const fmtDate = (s) => s ? new Date(s).toLocaleDateString([], { month:"short", day:"numeric", year:"numeric" }) : "";
+
+/* ---------- list ---------- */
+function viewApps(){
+  if (!sheetReady()) return `<div class="syncbar warn"><span>The applicant database lives in your Google Sheet. Sign in with the code from the Sheet’s script (ADMIN_KEY) to use it.</span></div>`;
+  if (AP.list === null){ if (!AP.loading) setTimeout(loadApplicants, 0); return `<p class="muted">Loading applicants…</p>`; }
+  if (AP.view) return viewApplicant(curApp());
+  const q = AP.q.trim().toLowerCase();
+  const rows = AP.list.filter(a => !q || [a.name,a.email,a.phone,a.position,a.status].join(" ").toLowerCase().includes(q))
+    .sort((a,b) => (b.updated||"").localeCompare(a.updated||""));
+  const has = (a, k) => (a.files||[]).some(f => f.kind === k && !f.twinOf);
+  const chip = (on, l) => `<span class="dchip ${on?"on":""}" title="${l}: ${on?"uploaded":"not yet"}">${on?"✓ ":""}${l}</span>`;
+  const n = AP.sel.length;
+  const bulk = !n ? "" : AP.confirmDel
+    ? `<div class="bulkbar danger" role="alert"><span><strong>Delete ${n} applicant${n>1?"s":""}?</strong> Their record and uploaded files (moved to Drive’s trash) are removed for everyone. Assessment results stay under Assessment results.</span><span class="bulk-b"><button class="btn btn-danger btn-sm" data-act="ap-del-yes">Yes, delete ${n}</button><button class="btn btn-secondary btn-sm" data-act="ap-del-no">Cancel</button></span></div>`
+    : `<div class="bulkbar"><span><strong>${n} selected</strong></span><span class="bulk-b"><button class="btn btn-danger btn-sm" data-act="ap-del">Delete selected</button><button class="btn btn-secondary btn-sm" data-act="ap-sel-none">Clear selection</button></span></div>`;
+  const form = AP.newOpen ? `<section class="card card-pad newapp"><h3 class="h3 mt0">New applicant</h3><div class="grid4 ap-grid">
+      <div class="field"><label for="na-name">Full name *</label><input id="na-name" class="input" type="text"></div>
+      <div class="field"><label for="na-pos">Position</label><input id="na-pos" class="input" type="text" value="Collections Representative"></div>
+      <div class="field"><label for="na-email">Email</label><input id="na-email" class="input" type="email"></div>
+      <div class="field"><label for="na-phone">Phone</label><input id="na-phone" class="input" type="tel"></div></div>
+      <div class="err" id="na-err" role="alert"></div><div class="actions"><button class="btn btn-primary" data-act="ap-create">Create applicant</button><button class="btn btn-secondary" data-act="ap-new-cancel">Cancel</button></div></section>` : "";
+  return `${AP.msg ? `<div class="okbox" role="status">${esc(AP.msg)}</div>` : ""}${AP.err ? `<div class="warnbox">${esc(AP.err)}</div>` : ""}
+    <div class="toolbar"><div class="search"><label for="ap-search" class="sr">Search applicants</label><input id="ap-search" class="input" type="search" placeholder="Search by name, email, phone or status" value="${esc(AP.q)}"></div>
+      <button class="btn btn-primary btn-sm" data-act="ap-new">+ New applicant</button><button class="btn btn-secondary btn-sm" data-act="ap-reload">Refresh</button></div>
+    ${form}${bulk}
+    ${rows.length ? `<div class="tablewrap"><table class="tbl"><thead><tr><th scope="col"><span class="sr">Select</span></th><th scope="col">Applicant</th><th scope="col">Status</th><th scope="col">Assessment</th><th scope="col">Documents</th><th scope="col">AI summary</th><th scope="col">Updated</th></tr></thead><tbody>
+      ${rows.map(a => { const res = a.assessmentRef && store.results.find(r => r.ref === a.assessmentRef), R = res && computeReport(res, settings), on = AP.sel.includes(a.id), s = a.summary && a.summary.data;
+        return `<tr class="${on?"sel":""}"><td><input type="checkbox" data-act="ap-sel" data-arg="${esc(a.id)}" ${on?"checked":""} aria-label="Select ${esc(a.name)}"></td>
+        <td><button class="link strong" data-act="ap-open" data-arg="${esc(a.id)}">${esc(a.name)}</button><div class="small muted">${esc([a.position, a.email, a.phone].filter(Boolean).join(" · "))}</div></td>
+        <td><span class="pill">${esc(a.status||"New")}</span></td>
+        <td>${R ? `<strong>${R.overall}</strong> ${clsBadge(R)}` : `<span class="muted small">Not linked</span>`}</td>
+        <td class="dchips">${chip(has(a,"resume"),"Resume")}${chip(has(a,"ats"),"ATS")}${chip(has(a,"phone"),"Phone")}${chip(has(a,"call"),"Call")}</td>
+        <td>${s ? `<span class="badge b-${NEXT_STEP_CLASS[s.suggested_next_step]||"maybe"}">${esc(s.suggested_next_step)}</span>` : `<span class="muted small">—</span>`}</td>
+        <td class="small muted">${fmtDate(a.updated)}</td></tr>`; }).join("")}</tbody></table></div>`
+      : `<p class="muted">${AP.list.length ? "No applicants match your search." : "No applicants yet. Click “New applicant” to add the first one."}</p>`}`;
+}
+
+/* ---------- one applicant ---------- */
+function viewApplicant(a){
+  if (!a) { AP.view = null; return viewApps(); }
+  const res = a.assessmentRef && store.results.find(r => r.ref === a.assessmentRef);
+  const busy = AP.busy;
+  const details = AP.editOpen ? `<div class="grid4 ap-grid">
+      <div class="field"><label for="ed-name">Full name</label><input id="ed-name" class="input" value="${esc(a.name)}"></div>
+      <div class="field"><label for="ed-pos">Position</label><input id="ed-pos" class="input" value="${esc(a.position||"")}"></div>
+      <div class="field"><label for="ed-email">Email</label><input id="ed-email" class="input" value="${esc(a.email||"")}"></div>
+      <div class="field"><label for="ed-phone">Phone</label><input id="ed-phone" class="input" value="${esc(a.phone||"")}"></div></div>
+      <div class="actions" style="margin-top:12px"><button class="btn btn-primary btn-sm" data-act="ap-edit-save">Save details</button><button class="btn btn-secondary btn-sm" data-act="ap-edit-cancel">Cancel</button></div>`
+    : `<div class="small muted">${esc([a.position, a.email, a.phone].filter(Boolean).join(" · ") || "No contact details")} · added ${fmtDate(a.created)} <button class="link" data-act="ap-edit">Edit details</button></div>`;
+
+  // assessment card
+  let assess;
+  if (res){
+    const R = computeReport(res, settings);
+    assess = `<div class="ap-assess"><div><div class="rep-name" style="font-size:20px">${R.overall}<span class="muted" style="font-size:14px"> / 100</span> ${clsBadge(R)}</div>
+      <div class="small muted">${esc(res.name||"")} · ${fmtDate(res.date)} · Ref ${esc(res.ref)}</div></div>
+      <div class="actions"><button class="btn btn-secondary btn-sm" data-act="view" data-arg="${esc(res.ref)}">Open full report</button><button class="btn btn-secondary btn-sm" data-act="ap-unlink">Unlink</button></div></div>${skillsChart(R)}`;
+  } else {
+    const nm = (a.name||"").toLowerCase().split(/\s+/).filter(Boolean);
+    const score = (r) => nm.filter(w => (r.name||"").toLowerCase().includes(w)).length;
+    const opts = store.results.slice().sort((x,y) => score(y) - score(x) || new Date(y.date) - new Date(x.date));
+    assess = opts.length ? `<p class="small muted">Pick this applicant’s assessment result to link it. Likely matches by name are listed first.</p>
+      <div class="actions"><label for="ap-link-sel" class="sr">Assessment result</label><select id="ap-link-sel" class="input" style="max-width:460px">${opts.map(r => `<option value="${esc(r.ref)}">${esc(r.name||"Unnamed")} — ${fmtDate(r.date)} — ${computeReport(r, settings).overall}/100</option>`).join("")}</select><button class="btn btn-primary btn-sm" data-act="ap-link">Link</button></div>`
+      : `<p class="small muted">No assessment results yet.</p>`;
+  }
+
+  // documents
+  const docs = DOC_KINDS.map(d => {
+    const fs = (a.files||[]).filter(f => f.kind === d.k && !f.twinOf);
+    return `<div class="doc-row"><div class="doc-h"><div><div class="strong">${d.label}</div><div class="small muted">${d.hint}</div></div>
+      <label class="btn btn-secondary btn-sm ${busy?"is-disabled":""}" for="up-${d.k}">Upload</label><input id="up-${d.k}" type="file" class="sr" accept="${d.accept}" data-act="ap-upload" data-arg="${d.k}" ${busy?"disabled":""}></div>
+      ${fs.length ? `<ul class="doc-files">${fs.map(f => `<li><span class="doc-ic" aria-hidden="true">${/pdf/.test(f.mime)?"PDF":/audio/.test(f.mime)?"♫":/word/.test(f.mime)?"DOC":"TXT"}</span><span class="doc-n">${esc(f.name)}</span><span class="small muted">${fmtSize(f.size||0)} · ${fmtDate(f.at)}</span><a class="link" href="${esc(f.url)}" target="_blank" rel="noopener">Open in Drive</a><button class="link" data-act="ap-unfile" data-arg="${esc(f.fileId)}">Remove</button></li>`).join("")}</ul>` : `<div class="small muted doc-none">Nothing uploaded yet.</div>`}</div>`;
+  }).join("");
+
+  const summary = summaryCard(a, res);
+
+  return `<div class="toolbar"><button class="btn btn-secondary btn-sm" data-act="ap-back">← All applicants</button>
+      ${AP.confirmDel ? `<span class="bulk-b"><button class="btn btn-danger btn-sm" data-act="ap-del-one-yes">Yes, delete ${esc(a.name)}</button><button class="btn btn-secondary btn-sm" data-act="ap-del-no">Cancel</button></span>` : `<button class="btn btn-secondary btn-sm" data-act="ap-del-one">Delete applicant</button>`}</div>
+    ${AP.msg ? `<div class="okbox" role="status">${esc(AP.msg)}</div>` : ""}${AP.err ? `<div class="warnbox">${esc(AP.err)}</div>` : ""}
+    <section class="rep ap-rec">
+      <div class="rep-top"><div><div class="label">Applicant</div><div class="rep-name">${esc(a.name)}</div>${details}</div>
+        <div class="field ap-status"><label for="ap-status">Status</label><select id="ap-status" class="input">${APP_STATUSES.map(x => `<option ${x===(a.status||"New")?"selected":""}>${x}</option>`).join("")}</select></div></div>
+      <section class="ap-card ai"><h3 class="h3 mt0">Applicant summary <span class="tag">Gemini</span></h3>${summary}</section>
+      <div class="two ap-cols">
+        <section class="ap-card"><h3 class="h3 mt0">Pre-employment assessment</h3>${assess}</section>
+        <section class="ap-card"><h3 class="h3 mt0">Hiring team notes</h3><label for="ap-notes" class="sr">Notes</label><textarea id="ap-notes" class="input" rows="7" placeholder="Anything the team wants Gemini and other reviewers to know">${esc(a.notes||"")}</textarea>
+          <div class="actions" style="margin-top:8px"><button class="btn btn-secondary btn-sm" data-act="ap-notes-save">Save notes</button><span class="small muted" id="notes-state"></span></div></section>
+      </div>
+      <section class="ap-card"><h3 class="h3 mt0">Documents</h3>${busy && busy !== "summary" ? `<p class="small" role="status"><span class="spinner sm" aria-hidden="true"></span> ${esc(busy)}</p>` : ""}${docs}</section>
+    </section>`;
+}
+
+/* ---------- actions ---------- */
+function saveApp(a, okMsg){
+  return api("app.save", { applicant:a }).then(j => { putApplicant(j.applicant); AP.err = ""; if (okMsg) AP.msg = okMsg; render(); return j.applicant; })
+    .catch(e => { AP.err = "Couldn’t save: " + e.message; render(); });
+}
+function readFile(file){
+  return new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1] || ""); fr.onerror = () => bad(fr.error); fr.readAsDataURL(file); });
+}
+/* Word (.docx) → plain text, so Gemini can read it. A .docx is a zip; we read word/document.xml. */
+async function docxText(file){
+  const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer);
+  let e = buf.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("not a docx");
+  let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true);
+  for (let i = 0; i < n; i++){
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nlen));
+    if (name === "word/document.xml"){
+      const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), raw = buf.subarray(start, start + csize);
+      const xml = method === 0 ? new TextDecoder().decode(raw) : await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+      return xml.replace(/<w:tab\/>/g, "\t").replace(/<\/w:p>/g, "\n").replace(/<[^>]+>/g, "").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/\n{3,}/g, "\n\n").trim();
+    }
+    p += 46 + nlen + xlen + clen;
+  }
+  throw new Error("no document text");
+}
+async function uploadFile(kind, file){
+  const a = curApp(); if (!a || !file) return;
+  if (file.size > 15 * 1024 * 1024){ AP.err = `${file.name} is ${fmtSize(file.size)}. The limit is 15 MB per file.`; render(); return; }
+  AP.busy = `Uploading ${file.name}…`; AP.err = ""; AP.msg = ""; render();
+  try {
+    const mime = file.type || (/\.vtt$/i.test(file.name) ? "text/vtt" : /\.txt$/i.test(file.name) ? "text/plain" : /\.pdf$/i.test(file.name) ? "application/pdf" : "application/octet-stream");
+    let j = await api("app.upload", { id:a.id, kind, name:file.name, mime, data: await readFile(file) });
+    if (/\.docx$/i.test(file.name)){
+      const orig = j.applicant.files[j.applicant.files.length - 1];
+      try { const txt = await docxText(file); j = await api("app.upload", { id:a.id, kind, name:file.name + ".txt", mime:"text/plain", twinOf: orig.fileId, data: btoa(unescape(encodeURIComponent(txt))) }); } catch (e) { /* summary will note it couldn't be read */ }
+    }
+    putApplicant(j.applicant); AP.busy = ""; AP.msg = `${file.name} uploaded.`; render();
+  } catch (e){ AP.busy = ""; AP.err = `Upload failed: ${e.message}`; render(); }
+}
+function assessmentContext(res){
+  const { text } = reportText(res, settings);
+  const missed = res.items.filter(i => i.pts < 5).map(i => {
+    const given = i.type === "mc" ? (i.resp !== null && i.opts[i.resp] ? i.opts[i.resp].t : "no answer") : i.type === "rank" ? "ranked the responses out of order" : "selected an incorrect set";
+    const best = i.type === "mc" ? (i.opts.find(o => o.sc === 5) || {}).t : "";
+    return `- [${catDef(i.cat).label}] ${i.prompt} | Chose: ${given} (${i.pts}/5)${best ? " | Best: " + best : ""}`;
+  });
+  return "=== Assessment results (MLC pre-employment assessment) ===\n" + text.split("\nWRITTEN REPLY")[0] + (missed.length ? "\n\nQUESTIONS NOT ANSWERED BEST:\n" + missed.join("\n") : "");
+}
+/* ---------- anonymized request for Gemini (copy & paste, or automatic if a key is set) ---------- */
+const AI_PROMPT = [
+  "You are helping the hiring team at Mountain Land Collections, a debt collection agency in American Fork, Utah, review an applicant for an entry-level Collections Representative role.",
+  "Previous collections experience helps but is not required. MLC looks for people who: stay calm and professional with upset callers; follow required compliance steps every time (verifying identity, the mini-Miranda, never disclosing to third parties, marking disputes); negotiate firm but workable payment arrangements and don't let consumers off the phone too easily; are kind without losing control of the call; and are accurate with details and numbers. Staying calm and following required steps are the two qualities MLC treats as must-haves.",
+  "Below are some or all of: the pre-employment assessment results, the resume, the ATS (resume-scoring) report, phone-screen notes, a call transcript or summary, and the hiring team's notes. The applicant's name and contact details have been removed and replaced with tags like [Applicant], [email] and [phone]. Do not try to work out who the person is.",
+  "RULES:",
+  "1. Use only job-related evidence from these materials. Do not consider, infer, or comment on age, sex, gender, race, ethnicity, religion, national origin, disability or health, pregnancy, marital or family status, or any other protected characteristic. If any source mentions such details, do not repeat them and set protected_info_mentioned to true.",
+  "2. Every strength and concern must name its source: Assessment, Resume, ATS, Phone screen, Call, or Notes.",
+  "3. Say where sources agree and where they disagree.",
+  "4. Separate what was observed from what you infer. Don't overstate. If something important is missing, list it under missing_information.",
+  "5. Write plainly for a busy hiring manager. Short sentences.",
+  "6. suggested_next_step is advisory only; a person makes the decision.",
+  "",
+  "ANSWER FORMAT: Reply with only one JSON object inside a ```json code block, with exactly these keys:",
+  '{"overview": "2-4 sentences", "suggested_next_step": "Advance" or "Advance with questions" or "Hold - need more information" or "Not a fit for this role", "next_step_reason": "one sentence", "strengths": [{"point": "...", "source": "..."}], "concerns": [{"point": "...", "source": "..."}], "agreements_and_conflicts": ["..."], "interview_questions": ["..."], "missing_information": ["..."], "sources_reviewed": ["..."], "protected_info_mentioned": true or false}'
+].join("\n");
+const KIND_LABEL = { resume:"Resume", ats:"ATS report", phone:"Phone screen", call:"Call transcript / summary", other:"Other document" };
+
+function anonymizer(a, res){
+  const names = new Set(), counts = {};
+  [a.name, res && res.name].filter(Boolean).forEach(n => { names.add(n.trim()); n.split(/[\s,.]+/).filter(w => w.length >= 2).forEach(w => names.add(w)); });
+  const hit = (k) => { counts[k] = (counts[k] || 0) + 1; };
+  const word = (w) => new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?:['’]s)?\\b", "gi");
+  const rules = [
+    [/[\w.+-]+@[\w-]+\.[\w.-]+/g, "email", "[email]"],
+    [/\b\d{3}-\d{2}-\d{4}\b/g, "Social Security number", "[SSN]"],
+    [/(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g, "phone number", "[phone]"],
+    [/\b\d{1,6}\s+(?:[NSEW]\.?\s+)?(?:[A-Z0-9][\w'-]*\s+){0,3}(?:Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Lane|Ln|Boulevard|Blvd|Way|Court|Ct|Circle|Cir|Place|Pl|Parkway|Pkwy|Highway|Hwy)\b\.?/g, "street address", "[address]"],
+    [/\b\d{1,6}\s+[NSEW]\.?\s+\d{1,6}\s+[NSEW]\b\.?/g, "street address", "[address]"],
+    [/\b(?:DOB|date of birth|birth ?date)\s*[:\-]?\s*\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/gi, "date of birth", "[date of birth]"],
+    [/\b(?:aged?\s+\d{2}|\d{2}\s*(?:years?|yrs?)[\s-]*old)\b/gi, "age", "[age]"],
+    [/https?:\/\/\S+|\b(?:www\.)?linkedin\.com\/\S+/gi, "web link", "[link]"],
+    [/\b(?:at|for|because of|given)\s+(?:my|his|her|their|your)\s+age\b|\bhow old (?:she|he|they) (?:is|are)\b/gi, "age remark", "[age remark removed]"],
+    [/\b(?:Mrs|Ms|Mr|Miss)\.?\s+(?=\[Applicant\]|[A-Z])/g, "title", ""]
+  ];
+  // gendered words -> neutral ("she" -> "they", "her" -> "their"), keeping capital letters
+  const GENDER = [[/\b(she|he)\b/gi, "they"], [/\b(herself|himself)\b/gi, "themself"], [/\bhers\b/gi, "theirs"], [/\bhim\b/gi, "them"], [/\bhis\b/gi, "their"], [/\bher\b(?=[\s]+(?:to|the|a|an|in|on|at|for|with|about|and|but|that|this|up|down|out|back|off|if|when|so|as|from|by|or|than|was|is|were|are|again|today|now|yet)\b|\s*[.,;:!?)"\u201d]|\s*$)/gi, "them"], [/\bher\b/gi, "their"]];
+  const fixVerbs = (t) => t.replace(/\b(they|They) ([a-z]+)\b/g, (m, w, v) => {
+    const irr = { is:"are", was:"were", has:"have", does:"do", goes:"go" };
+    if (irr[v]) return w + " " + irr[v];
+    if (v.length < 4 || /(ss|us|is)$/.test(v) || !/s$/.test(v)) return m;
+    return w + " " + (/ies$/.test(v) ? v.slice(0, -3) + "y" : /(sh|ch|x|zz)es$/.test(v) ? v.slice(0, -2) : v.slice(0, -1));
+  });
+  const keepCase = (orig, rep) => orig[0] === orig[0].toUpperCase() ? rep[0].toUpperCase() + rep.slice(1) : rep;
+  return {
+    counts,
+    clean(t){
+      let s = String(t || "");
+      rules.forEach(([re, k, tag]) => { s = s.replace(re, () => { hit(k); return tag; }); });
+      [...names].sort((x, y) => y.length - x.length).forEach(n => { s = s.replace(word(n), () => { hit("name"); return "[Applicant]"; }); });
+      GENDER.forEach(([re, rep]) => { s = s.replace(re, (m) => { hit("gendered word"); return keepCase(m, rep); }); });
+      return fixVerbs(s);
+    }
+  };
+}
+function buildPacket(a, res, texts){
+  const an = anonymizer(a, res), parts = [AI_PROMPT, "", "=== ROLE ===\n" + (a.position || "Collections Representative")], sent = [];
+  if (res){
+    const ctx = assessmentContext(res).split("\n").filter(l => !/^(Candidate|Position|Reference|Date):/.test(l)).join("\n");
+    parts.push(an.clean(ctx)); sent.push("Assessment");
+  }
+  texts.forEach(t => {
+    const body = an.clean(t.text).replace(/\n{3,}/g, "\n\n").trim();
+    if (!body) return;
+    parts.push("=== " + (KIND_LABEL[t.kind] || "Document") + " ===\n" + (body.length > 30000 ? body.slice(0, 30000) + "\n[... cut for length]" : body));
+    sent.push(KIND_LABEL[t.kind] || "Document");
+  });
+  if ((a.notes || "").trim()){ parts.push("=== Hiring team notes ===\n" + an.clean(a.notes.trim())); sent.push("Notes"); }
+  return { packet: parts.join("\n\n"), sent: Array.from(new Set(sent)), removed: an.counts };
+}
+function prepareRequest(){
+  const a = curApp(); if (!a) return;
+  const res = a.assessmentRef && store.results.find(r => r.ref === a.assessmentRef);
+  AP.prep = { id:a.id, loading:true }; AP.err = ""; AP.msg = ""; render();
+  api("app.texts", { id:a.id }).then(j => {
+    putApplicant(j.applicant);
+    const b = buildPacket(j.applicant, res, j.texts || []);
+    AP.prep = Object.assign({ id:a.id, loading:false, unreadable: j.unreadable || [], copied:false }, b); render();
+  }).catch(e => { AP.prep = null; AP.err = "Couldn’t prepare the request: " + e.message; render(); });
+}
+function copyText(text){
+  const fallback = () => { const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly",""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} t.remove(); return ok ? Promise.resolve() : Promise.reject(new Error("copy blocked")); };
+  return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text).catch(fallback) : fallback();
+}
+function parseAnswer(raw){
+  const t = String(raw || "").trim(); if (!t) return null;
+  const block = t.match(/```(?:json)?\s*([\s\S]*?)```/i), cand = block ? block[1] : t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1);
+  try { const d = JSON.parse(cand); if (d && typeof d === "object" && d.overview) return { data:d }; } catch (e) {}
+  return { text:t };
+}
+function savePasted(){
+  const a = curApp(), raw = (document.getElementById("ap-answer") || {}).value || "";
+  const parsed = parseAnswer(raw); if (!parsed){ AP.err = "Paste Gemini’s answer into the box first."; render(); return; }
+  const p = AP.prep || {};
+  const summary = Object.assign({ at:new Date().toISOString(), model:"gemini.google.com", how:"pasted", sent:p.sent || [], removed:p.removed || {}, anonymized:true }, parsed);
+  saveApp(Object.assign({}, a, { summary }), parsed.data ? "Summary saved." : "Saved. Gemini didn’t use the expected format, so it’s shown as plain text.").then(() => { AP.prep = null; AP.redo = false; render(); });
+}
+function summarizeAuto(){
+  const a = curApp(), p = AP.prep; if (!a || !p) return;
+  AP.busy = "summary"; AP.err = ""; render();
+  api("app.summarize", { id:a.id, packet:p.packet, sent:p.sent, model:(settings.geminiModel||"").trim() })
+    .then(j => { j.applicant.summary.removed = p.removed; putApplicant(j.applicant); AP.busy = ""; AP.prep = null; AP.redo = false; render(); })
+    .catch(e => { AP.busy = ""; AP.err = "Gemini couldn’t write the summary: " + e.message; render(); });
+}
+function summaryCard(a, res){
+  const first = esc((a.name || "the applicant").split(/\s+/)[0]);
+  const nm = (t) => esc(t).replace(/\[Applicant\]/g, first);   // name shown on your screen only; Gemini never saw it
+  const s = a.summary && a.summary.data, srcTag = (x) => `<span class="srctag">${esc(x)}</span>`;
+  const haveSomething = res || (a.files||[]).some(f => !f.twinOf) || (a.notes||"").trim();
+  const p = AP.prep && AP.prep.id === a.id ? AP.prep : null;
+  if (AP.busy === "summary") return `<div class="ai-wait"><div class="spinner" aria-hidden="true"></div><div><strong>Gemini is writing the summary…</strong><div class="small muted">Usually 10–30 seconds.</div></div></div>`;
+  const removedLine = (r) => { const e = Object.entries(r || {}); return e.length ? e.map(([k, n]) => `${n} ${k}${n > 1 && !/s$/.test(k) ? "s" : ""}`).join(", ") : "nothing that looked personal"; };
+  let flow = "";
+  if (!a.summary || AP.redo){
+    if (!p) flow = `<p>Gemini can read everything in this record and write a plain-language profile: strengths, concerns, where sources disagree, and questions for the next interview. The applicant’s name and contact details are removed before anything is sent.</p>
+      <div class="actions"><button class="btn btn-primary" data-act="ap-prep" ${haveSomething?"":"disabled"}>Prepare request for Gemini</button>${a.summary ? `<button class="btn btn-secondary" data-act="ap-redo-cancel">Cancel</button>` : ""}</div>
+      ${haveSomething ? "" : `<p class="small muted">Upload a document, link an assessment or add notes first.</p>`}`;
+    else if (p.loading) flow = `<div class="ai-wait"><div class="spinner" aria-hidden="true"></div><div><strong>Reading the documents…</strong><div class="small muted">Scanned PDFs take 10–20 seconds the first time.</div></div></div>`;
+    else flow = `<ol class="flow">
+        <li><div class="flow-h"><strong>Copy the request</strong><button class="btn btn-primary btn-sm" data-act="ap-copy">${p.copied ? "✓ Copied" : "Copy for Gemini"}</button></div>
+          <div class="small">Includes: ${esc(p.sent.join(", ") || "nothing yet")}. <strong>Removed before copying:</strong> ${esc(removedLine(p.removed))}.</div>
+          ${(p.unreadable||[]).length ? `<div class="warn-note small">Not included: ${p.unreadable.map(u => esc((KIND_LABEL[u.kind]||"Document") + " — " + u.why)).join("; ")}</div>` : ""}
+          <details class="preview"><summary>See exactly what will be sent</summary><pre>${esc(p.packet)}</pre></details></li>
+        <li><div class="flow-h"><strong>Paste it into Gemini</strong><a class="btn btn-secondary btn-sm" href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini ↗</a></div>
+          <div class="small muted">Start a new chat, paste with Ctrl+V, and send. Don’t attach the original files — they still contain the applicant’s name.</div></li>
+        <li><div class="flow-h"><strong>Paste Gemini’s answer here</strong></div>
+          <label for="ap-answer" class="sr">Gemini's answer</label><textarea id="ap-answer" class="input" rows="6" placeholder="Copy Gemini’s whole reply (the copy icon under its answer) and paste it here"></textarea>
+          <div class="actions" style="margin-top:8px"><button class="btn btn-primary btn-sm" data-act="ap-save-answer">Save summary</button><button class="btn btn-secondary btn-sm" data-act="ap-redo-cancel">Cancel</button>
+          ${AP.geminiApi ? `<span class="small muted">or</span><button class="btn btn-secondary btn-sm" data-act="ap-auto">Send automatically</button>` : ""}</div></li></ol>`;
+    if (!a.summary) return flow;
+  }
+  let body;
+  if (s) body = `<div class="ai-top"><span class="badge b-${NEXT_STEP_CLASS[s.suggested_next_step]||"maybe"} big-badge">${esc(s.suggested_next_step)}</span><span class="small muted">suggested next step</span></div>
+    <p class="ai-reason">${nm(s.next_step_reason)}</p>
+    <p class="ai-over">${nm(s.overview)}</p>
+    <div class="two"><div><h4 class="h4">Strengths</h4>${(s.strengths||[]).length ? `<ul class="list">${s.strengths.map(x => `<li>${nm(x.point)} ${srcTag(x.source)}</li>`).join("")}</ul>` : `<p class="small muted">None noted.</p>`}</div>
+      <div><h4 class="h4">Concerns</h4>${(s.concerns||[]).length ? `<ul class="list">${s.concerns.map(x => `<li>${nm(x.point)} ${srcTag(x.source)}</li>`).join("")}</ul>` : `<p class="small muted">None noted.</p>`}</div></div>
+    ${(s.agreements_and_conflicts||[]).length ? `<h4 class="h4">Where the sources agree or disagree</h4><ul class="list">${s.agreements_and_conflicts.map(x => `<li>${nm(x)}</li>`).join("")}</ul>` : ""}
+    ${(s.interview_questions||[]).length ? `<h4 class="h4">Questions for the next interview</h4><ol class="list">${s.interview_questions.map(x => `<li>${nm(x)}</li>`).join("")}</ol>` : ""}
+    ${(s.missing_information||[]).length ? `<h4 class="h4">Missing information</h4><ul class="list">${s.missing_information.map(x => `<li>${nm(x)}</li>`).join("")}</ul>` : ""}
+    ${s.protected_info_mentioned ? `<p class="note-protect"><span aria-hidden="true">ⓘ</span> A document mentioned personal details (such as age or family situation). They were left out of this summary and should not factor into the decision.</p>` : ""}`;
+  else body = `<div class="pre box">${nm(a.summary.text || "")}</div>`;
+  const how = a.summary.how === "automatic" ? `Gemini (${esc(a.summary.model)}), sent automatically` : "Gemini, pasted from gemini.google.com";
+  return `${AP.redo ? `<div class="redo">${flow}</div>` : ""}${body}
+    <div class="ai-foot"><span>AI-written by ${how} on ${new Date(a.summary.at).toLocaleString()}, from an anonymized request${(a.summary.sent||[]).length ? " containing: " + esc(a.summary.sent.join(", ")) : ""}. Check it against the documents; a person makes the hiring decision.</span>
+      ${AP.redo ? "" : `<button class="btn btn-secondary btn-sm" data-act="ap-redo">Update summary</button>`}</div>`;
+}
+
+function deleteApplicants(ids){
+  AP.busy = "Deleting…"; render();
+  api("app.delete", { ids }).then(() => { AP.list = AP.list.filter(a => !ids.includes(a.id)); AP.sel = []; AP.confirmDel = false; AP.view = null; AP.busy = ""; AP.msg = `Deleted ${ids.length} applicant${ids.length>1?"s":""}.`; render(); })
+    .catch(e => { AP.busy = ""; AP.confirmDel = false; AP.err = "Couldn’t delete: " + e.message; render(); });
+}
+
+app.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-act]"); if (!el || el.disabled) return;
+  const act = el.dataset.act, arg = el.dataset.arg; if (act.indexOf("ap-") !== 0) return;
+  const a = curApp(), val = (id) => ((document.getElementById(id) || {}).value || "").trim();
+  switch (act){
+    case "ap-new": AP.newOpen = true; AP.msg = ""; render(); { const n = document.getElementById("na-name"); if (n) n.focus(); } break;
+    case "ap-new-cancel": AP.newOpen = false; render(); break;
+    case "ap-create": {
+      const name = val("na-name"); if (!name){ document.getElementById("na-err").textContent = "Enter the applicant’s name."; return; }
+      const rec = { id:newId(), name, position:val("na-pos"), email:val("na-email"), phone:val("na-phone"), status:"New", created:new Date().toISOString(), files:[], notes:"" };
+      AP.newOpen = false; saveApp(rec).then(r => { if (r){ AP.view = r.id; AP.msg = ""; render(); window.scrollTo(0,0); } }); break; }
+    case "ap-open": AP.prep = null; AP.redo = false; AP.view = arg; AP.msg = ""; AP.err = ""; AP.confirmDel = false; AP.editOpen = false; render(); window.scrollTo(0,0); break;
+    case "ap-back": AP.view = null; AP.msg = ""; AP.err = ""; AP.confirmDel = false; render(); break;
+    case "ap-reload": AP.list = null; loadApplicants(); break;
+    case "ap-edit": AP.editOpen = true; render(); break;
+    case "ap-edit-cancel": AP.editOpen = false; render(); break;
+    case "ap-edit-save": { const name = val("ed-name"); if (!name) return; AP.editOpen = false; saveApp(Object.assign({}, a, { name, position:val("ed-pos"), email:val("ed-email"), phone:val("ed-phone") }), "Details saved."); break; }
+    case "ap-link": saveApp(Object.assign({}, a, { assessmentRef: val("ap-link-sel") }), "Assessment linked."); break;
+    case "ap-unlink": saveApp(Object.assign({}, a, { assessmentRef:"" }), "Assessment unlinked."); break;
+    case "ap-notes-save": { const s = document.getElementById("notes-state"); if (s) s.textContent = "Saving…"; saveApp(Object.assign({}, a, { notes: (document.getElementById("ap-notes")||{}).value || "" }), "Notes saved."); break; }
+    case "ap-unfile": AP.busy = "Removing file…"; render(); api("app.unfile", { id:a.id, fileId:arg }).then(j => { putApplicant(j.applicant); AP.busy = ""; render(); }).catch(err => { AP.busy = ""; AP.err = err.message; render(); }); break;
+    case "ap-prep": prepareRequest(); break;
+    case "ap-copy": copyText(AP.prep.packet).then(() => { AP.prep.copied = true; render(); }).catch(() => { AP.err = "Your browser blocked copying. Open \u201cSee exactly what will be sent\u201d, select it all and copy it by hand."; render(); }); break;
+    case "ap-save-answer": savePasted(); break;
+    case "ap-auto": summarizeAuto(); break;
+    case "ap-redo": AP.redo = true; AP.prep = null; render(); break;
+    case "ap-redo-cancel": AP.redo = false; AP.prep = null; render(); break;
+    case "ap-del": AP.confirmDel = true; render(); break;
+    case "ap-del-no": AP.confirmDel = false; render(); break;
+    case "ap-del-yes": deleteApplicants(AP.sel.slice()); break;
+    case "ap-del-one": AP.confirmDel = true; render(); break;
+    case "ap-del-one-yes": deleteApplicants([a.id]); break;
+    case "ap-sel-none": AP.sel = []; AP.confirmDel = false; render(); break;
+  }
+});
+app.addEventListener("change", (e) => {
+  const el = e.target;
+  if (el.dataset && el.dataset.act === "ap-sel"){ const id = el.dataset.arg; AP.sel = el.checked ? AP.sel.concat(id) : AP.sel.filter(x => x !== id); AP.confirmDel = false; render(); }
+  if (el.dataset && el.dataset.act === "ap-upload" && el.files && el.files[0]){ uploadFile(el.dataset.arg, el.files[0]); el.value = ""; }
+  if (el.id === "ap-status"){ const a = curApp(); if (a) saveApp(Object.assign({}, a, { status: el.value }), "Status updated."); }
+});
+app.addEventListener("input", (e) => {
+  if (e.target.id === "ap-search"){ AP.q = e.target.value; render(); const s = document.getElementById("ap-search"); if (s){ s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }
+});
 
 render();
 
