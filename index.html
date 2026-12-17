@@ -448,6 +448,8 @@ select.input{padding:8px 10px}
 .verdict-why{margin:0;font-weight:600;font-size:15px}
 .callout{border-radius:8px;padding:12px 16px 6px;margin:16px 0 0;border:1px solid}
 .callout.missed{background:#eef4fb;border-color:var(--primary-100)}
+.linkbtn{background:none;border:0;padding:0;color:var(--primary,#1f5b99);text-decoration:underline;cursor:pointer;font:inherit}
+.doccheck{list-style:none;margin:0 0 8px;padding:0}.doccheck li{padding:6px 10px;border-radius:6px;margin:0 0 4px;font-size:14px}.doccheck li.ok{background:#eef6ef}.doccheck li.ok>span:first-child{color:#2c7a3f;font-weight:700}.doccheck li.bad{background:#fdecea;border:1px solid #f1b7b0}.doccheck li.bad>span:first-child{color:#b3261e;font-weight:700}
 .callout.fair{background:var(--warn-bg);border-color:#efd59a}
 .callout.fair .small{margin:0 0 6px}
 .sortsel{width:auto;padding:7px 10px;font-size:14px}
@@ -2001,7 +2003,7 @@ const DOC_KINDS = [
   { k:"resume", label:"Resume", accept:".pdf,.docx,.txt", hint:"PDF, Word or text" },
   { k:"ats",    label:"ATS report", accept:".pdf", hint:"Print the ATS report to PDF" },
   { k:"phone",  label:"Phone screen", accept:".pdf", hint:"Print the phone screen to PDF" },
-  { k:"call",   label:"Call transcript, summary or recording", accept:".pdf,.txt,.vtt,.docx,.mp3,.m4a,.wav", hint:"PDF, Word, text, or an audio file under 15 MB" },
+  { k:"call",   label:"Interview transcript", accept:".pdf,.txt,.vtt,.docx", hint:"Word, PDF or text" },
   { k:"other",  label:"Other documents", accept:".pdf,.docx,.txt,.png,.jpg,.jpeg", hint:"Anything else worth including" }
 ];
 const APP_STATUSES = ["New","Phone screened","Assessment done","Interviewing","Offer made","Hired","Not selected","Withdrew"];
@@ -2072,7 +2074,7 @@ function viewApps(){
         <td><button class="link strong" data-act="ap-open" data-arg="${esc(a.id)}">${esc(a.name)}</button><div class="small muted">${esc([a.position, a.email, a.phone].filter(Boolean).join(" · "))}</div></td>
         <td><span class="pill">${esc(a.status||"New")}</span></td>
         <td>${R ? `<strong>${R.overall}</strong> ${clsBadge(R)}` : `<span class="muted small">Not linked</span>`}</td>
-        <td class="dchips">${chip(has(a,"resume"),"Resume")}${chip(has(a,"ats"),"ATS")}${chip(has(a,"phone"),"Phone")}${chip(has(a,"call"),"Call")}</td>
+        <td class="dchips">${chip(has(a,"resume"),"Resume")}${chip(has(a,"ats"),"ATS")}${chip(has(a,"phone"),"Phone")}${chip(has(a,"call"),"Interview")}</td>
         <td>${s ? (() => { const v = verdictOf(s); return `<span class="badge b-${v.cls}">${esc(v.label)}</span>${v.rating ? `<div class="small"><strong>${v.rating}/10</strong>${v.conf ? " · " + esc(v.conf) + " confidence" : ""}</div>` : ""}`; })() : `<span class="muted small">—</span>`}</td>
         <td class="small muted">${fmtDate(a.updated)}</td></tr>`; }).join("")}</tbody></table></div>`
       : `<p class="muted">${AP.list.length ? "No applicants match your search." : "No applicants yet. Click “New applicant” to add the first one."}</p>`}`;
@@ -2186,19 +2188,28 @@ function assessmentContext(res){
 const AI_PROMPT = [
   "You are an impartial second reviewer for the hiring team at Mountain Land Collections, a debt collection agency in American Fork, Utah. The role is an entry-level Collections Representative. The team will use your opinion as one input, mainly to break ties between close candidates and to catch things they may have missed. It is not the deciding factor, so be candid: don't soften concerns, don't inflate strengths, and don't hedge your recommendation.",
   "What MLC looks for (previous collections experience helps but is not required): staying calm and professional with upset callers; following required compliance steps every time (verifying identity, the mini-Miranda, never disclosing to third parties, marking disputes); negotiating firm but workable payment arrangements and not letting consumers off the phone too easily; being kind without losing control of the call; and accuracy with details and numbers. Staying calm and following required steps are must-haves.",
-  "Below are some or all of: the pre-employment assessment results, the resume, the ATS (resume-scoring) report, phone-screen notes, interview notes, a call transcript or summary, and the hiring team's notes. The applicant's name and contact details have been replaced with tags like [Applicant], [email] and [phone]. Do not try to work out who the person is.",
+  "MLC's hiring process uses exactly five sources: the in-person interview transcript, the phone screen, the pre-employment assessment, the resume, and the ATS report. The ones included in this request are listed under DOCUMENTS IN THIS REQUEST below. The applicant's name and contact details have been replaced with tags like [Applicant], [email] and [phone]. Do not try to work out who the person is.",
+  "HOW MUCH WEIGHT TO GIVE EACH SOURCE, most to least:",
+  "1. Interview transcript and Phone screen: direct evidence of how the applicant communicates, answers questions, handles pressure and talks about past work. Weigh these the most.",
+  "2. Assessment: tested job skills (scenarios, account reading, math, typing).",
+  "3. Resume: self-reported history.",
+  "4. ATS report: an automated keyword match of the resume. It scores wording, not ability. Give it the least weight. Never let an ATS score outweigh evidence from the interview, phone screen or assessment; when they conflict, go with the higher source and say so.",
+  "The interview transcript is speech-to-text: ignore filler words, false starts and transcription errors. The interviewers appear as named speakers; [Applicant] is the person being considered.",
   "RULES:",
   "1. Judge only job-related evidence. Do not consider, infer or comment on age, sex, gender, race, ethnicity, religion, national origin, disability or health, pregnancy, marital or family status, or any other protected characteristic. If a source mentions any of these, don't repeat it and set protected_info_mentioned to true.",
-  "2. Every point in case_for and case_against names its source: Assessment, Resume, ATS, Phone screen, Interview, Call, or Notes.",
-  "3. In may_have_missed, list things the team could easily overlook: questions not asked, claims not checked, gaps in dates, inconsistencies between sources, or risks that need a follow-up.",
-  "4. Separate what was observed from what you infer. If information is thin, lower your confidence rather than guessing.",
-  "5. rating is 1-10 for fit with this role: 9-10 exceptional, 7-8 strong, 5-6 mixed, 3-4 weak, 1-2 poor. Use the whole scale.",
-  "6. Write plainly for a busy hiring manager. Short sentences. Constructive, not harsh.",
+  "2. Every point in case_for and case_against names its source: Interview, Phone screen, Assessment, Resume, ATS, or Notes. Lead each list with interview and phone screen evidence where there is any.",
+  "3. In may_have_missed, list things the team could easily overlook: questions not asked, claims not checked, inconsistencies between sources, or risks that need a follow-up.",
+  "4. MLC does not use sample calls, internal team notes, education checks or reference checks. Never list these as missing, ask for them, or raise them in may_have_missed or follow_up_questions.",
+  "5. missing_information lists only those of the five sources that are NOT under DOCUMENTS IN THIS REQUEST. If all five are there, return an empty list.",
+  "6. Separate what was observed from what you infer. If information is thin, lower your confidence rather than guessing.",
+  "7. rating is 1-10 for fit with this role: 9-10 exceptional, 7-8 strong, 5-6 mixed, 3-4 weak, 1-2 poor. Use the whole scale.",
+  "8. Write plainly for a busy hiring manager. Short sentences. Constructive, not harsh.",
   "",
   "ANSWER FORMAT: Reply with only one JSON object inside a ```json code block, with exactly these keys:",
   '{"recommendation": "Move forward" or "Do not move forward", "confidence": "High" or "Medium" or "Low", "rating": 1-10, "recommendation_reason": "1-2 sentences", "overview": "2-4 sentences", "case_for": [{"point": "...", "source": "..."}], "case_against": [{"point": "...", "source": "..."}], "may_have_missed": ["..."], "agreements_and_conflicts": ["..."], "follow_up_questions": ["..."], "coach_if_hired": ["..."], "missing_information": ["..."], "sources_reviewed": ["..."], "protected_info_mentioned": true or false}'
 ].join("\n");
-const KIND_LABEL = { resume:"Resume", ats:"ATS report", phone:"Phone screen", call:"Call transcript / summary", other:"Other document" };
+const DOC_ORDER = { call:0, phone:1, resume:3, ats:4, other:5 };
+const KIND_LABEL = { resume:"Resume", ats:"ATS report", phone:"Phone screen", call:"Interview transcript", other:"Other document" };
 
 function anonymizer(a, res){
   const names = new Set(), counts = {};
@@ -2237,20 +2248,32 @@ function anonymizer(a, res){
     }
   };
 }
-function buildPacket(a, res, texts){
-  const an = anonymizer(a, res), parts = [AI_PROMPT, "", "=== ROLE ===\n" + (a.position || "Collections Representative")], sent = [];
+const SOURCE_OF = { call:"Interview transcript", phone:"Phone screen", resume:"Resume", ats:"ATS report" };
+function buildPacket(a, res, texts, unreadable){
+  const an = anonymizer(a, res), docs = [], blocks = [], skipped = (unreadable || []).slice();
+  const ordered = texts.slice().sort((x, y) => (DOC_ORDER[x.kind] ?? 9) - (DOC_ORDER[y.kind] ?? 9));
+  const add = (label, body, order) => { blocks.push({ order, text: "=== " + label + " ===\n" + body }); };
+  ordered.forEach(t => {
+    const body = an.clean(t.text || "").replace(/\n{3,}/g, "\n\n").trim();
+    if (body.replace(/\s/g, "").length < 40){ skipped.push({ kind:t.kind, name:t.name, why:"no readable text was found in it (it may be a photo or a blank scan) \u2014 delete it and upload a clearer copy" }); return; }
+    const label = KIND_LABEL[t.kind] || "Document";
+    add(label, body.length > 150000 ? body.slice(0, 150000) + "\n[... cut for length]" : body, DOC_ORDER[t.kind] ?? 9);
+    docs.push({ kind:t.kind, label, name:t.name, chars: body.length });
+  });
   if (res){
     const ctx = assessmentContext(res).split("\n").filter(l => !/^(Candidate|Position|Reference|Date):/.test(l)).join("\n");
-    parts.push(an.clean(ctx)); sent.push("Assessment");
+    blocks.push({ order:2, text: an.clean(ctx) }); docs.push({ kind:"assessment", label:"Assessment", name:"Assessment results", chars: ctx.length });
   }
-  texts.forEach(t => {
-    const body = an.clean(t.text).replace(/\n{3,}/g, "\n\n").trim();
-    if (!body) return;
-    parts.push("=== " + (KIND_LABEL[t.kind] || "Document") + " ===\n" + (body.length > 30000 ? body.slice(0, 30000) + "\n[... cut for length]" : body));
-    sent.push(KIND_LABEL[t.kind] || "Document");
-  });
-  if ((a.notes || "").trim()){ parts.push("=== Hiring team notes ===\n" + an.clean(a.notes.trim())); sent.push("Notes"); }
-  return { packet: parts.join("\n\n"), sent: Array.from(new Set(sent)), removed: an.counts };
+  if ((a.notes || "").trim()){ add("Hiring team notes", an.clean(a.notes.trim()), 8); docs.push({ kind:"notes", label:"Notes", name:"Notes on this record", chars:a.notes.length }); }
+  blocks.sort((x, y) => x.order - y.order);
+  const have = new Set(docs.map(d => d.kind === "assessment" ? "Assessment" : SOURCE_OF[d.kind]).filter(Boolean));
+  const five = ["Interview transcript", "Phone screen", "Assessment", "Resume", "ATS report"];
+  const unreadSrc = Array.from(new Set(skipped.map(u => SOURCE_OF[u.kind]).filter(x => x && !have.has(x))));
+  const header = "=== DOCUMENTS IN THIS REQUEST ===\n" + (five.filter(x => have.has(x)).join(", ") || "none") +
+    (unreadSrc.length ? "\nUploaded but couldn't be read (don't treat as missing; the team has it): " + unreadSrc.join(", ") : "") +
+    "\nNot provided: " + (five.filter(x => !have.has(x) && !unreadSrc.includes(x)).join(", ") || "nothing \u2014 all five sources are here");
+  const parts = [AI_PROMPT, "", "=== ROLE ===\n" + (a.position || "Collections Representative"), header].concat(blocks.map(b => b.text));
+  return { packet: parts.join("\n\n"), sent: docs.map(d => d.label), docs, unreadable: skipped, removed: an.counts };
 }
 function prepareRequest(){
   const a = curApp(); if (!a) return;
@@ -2258,9 +2281,16 @@ function prepareRequest(){
   AP.prep = { id:a.id, loading:true }; AP.err = ""; AP.msg = ""; render();
   api("app.texts", { id:a.id }).then(j => {
     putApplicant(j.applicant);
-    const b = buildPacket(j.applicant, res, j.texts || []);
-    AP.prep = Object.assign({ id:a.id, loading:false, unreadable: j.unreadable || [], copied:false }, b); render();
+    const b = buildPacket(j.applicant, res, j.texts || [], j.unreadable || []);
+    AP.prep = Object.assign({ id:a.id, loading:false, copied:false }, b); render();
   }).catch(e => { AP.prep = null; AP.err = "Couldn’t prepare the request: " + e.message; render(); });
+}
+const GEMINI_ASK = "Follow the instructions at the top of the attached file and reply with the JSON.";
+function packetFileName(){ return "MLC applicant review request.txt"; }
+function downloadText(text, name){
+  const url = URL.createObjectURL(new Blob([text], { type:"text/plain;charset=utf-8" }));
+  const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 function copyText(text){
   const fallback = () => { const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly",""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} t.remove(); return ok ? Promise.resolve() : Promise.reject(new Error("copy blocked")); };
@@ -2308,12 +2338,16 @@ function summaryCard(a, res){
       ${haveSomething ? "" : `<p class="small muted">Upload a document, link an assessment or add notes first.</p>`}`;
     else if (p.loading) flow = `<div class="ai-wait"><div class="spinner" aria-hidden="true"></div><div><strong>Reading the documents…</strong><div class="small muted">Scanned PDFs take 10–20 seconds the first time.</div></div></div>`;
     else flow = `<ol class="flow">
-        <li><div class="flow-h"><strong>Copy the request</strong><button class="btn btn-primary btn-sm" data-act="ap-copy">${p.copied ? "✓ Copied" : "Copy for Gemini"}</button></div>
-          <div class="small">Includes: ${esc(p.sent.join(", ") || "nothing yet")}. <strong>Removed before copying:</strong> ${esc(removedLine(p.removed))}.</div>
-          ${(p.unreadable||[]).length ? `<div class="warn-note small">Not included: ${p.unreadable.map(u => esc((KIND_LABEL[u.kind]||"Document") + " — " + u.why)).join("; ")}</div>` : ""}
+        <li><div class="flow-h"><strong>Download the request</strong><button class="btn btn-primary btn-sm" data-act="ap-download">${p.downloaded ? "✓ Downloaded" : "Download for Gemini"}</button></div>
+          <div class="small" style="margin:4px 0 6px">Check that everything you uploaded is listed here before you download:</div>
+          <ul class="doccheck">${(p.docs||[]).map(d => `<li class="ok"><span aria-hidden="true">✓</span> <strong>${esc(d.label)}</strong> <span class="small muted">${esc(d.name)} · ${Math.max(1, Math.round(d.chars / 1000))}k characters</span></li>`).join("")}
+          ${(p.unreadable||[]).map(u => `<li class="bad"><span aria-hidden="true">✕</span> <strong>${esc(KIND_LABEL[u.kind]||"Document")} not included</strong> <span class="small">${esc(u.name || "")} \u2014 ${esc(u.why)}</span></li>`).join("")}</ul>
+          <div class="small"><strong>Removed from the file:</strong> ${esc(removedLine(p.removed))}.</div>
+          <div class="small muted">Saves an anonymized text file (${Math.round(p.packet.length / 1000)}k characters) to your Downloads folder. Pasting doesn\u2019t work for long records: Gemini cuts pasted text off at about 32,000 characters.</div>
           <details class="preview"><summary>See exactly what will be sent</summary><pre>${esc(p.packet)}</pre></details></li>
-        <li><div class="flow-h"><strong>Paste it into Gemini</strong><a class="btn btn-secondary btn-sm" href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini ↗</a></div>
-          <div class="small muted">Start a new chat, paste with Ctrl+V, and send. Don’t attach the original files — they still contain the applicant’s name.</div></li>
+        <li><div class="flow-h"><strong>Attach it in Gemini</strong><a class="btn btn-secondary btn-sm" href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini ↗</a></div>
+          <div class="small">Start a new chat. Click <strong>+</strong> (bottom left of the message box) \u2192 <strong>Upload files</strong>, and choose <strong>${esc(packetFileName())}</strong> from Downloads. Then type <em>${esc(GEMINI_ASK)}</em> <button class="linkbtn small" data-act="ap-copy-ask">${p.askCopied ? "✓ copied" : "copy"}</button> and send.</div>
+          <div class="small muted">Attach only this file, not the original documents \u2014 those still contain the applicant\u2019s name.</div></li>
         <li><div class="flow-h"><strong>Paste Gemini’s answer here</strong></div>
           <label for="ap-answer" class="sr">Gemini's answer</label><textarea id="ap-answer" class="input" rows="6" placeholder="Copy Gemini’s whole reply (the copy icon under its answer) and paste it here"></textarea>
           <div class="actions" style="margin-top:8px"><button class="btn btn-primary btn-sm" data-act="ap-save-answer">Save summary</button><button class="btn btn-secondary btn-sm" data-act="ap-redo-cancel">Cancel</button>
@@ -2333,7 +2367,7 @@ function summaryCard(a, res){
       ${(s.may_have_missed||[]).length ? `<div class="callout missed"><h4 class="h4 mt0">What the team may have missed</h4>${list(s.may_have_missed)}</div>` : ""}
       ${(s.agreements_and_conflicts||[]).length ? `<h4 class="h4">Where the sources agree or disagree</h4>${list(s.agreements_and_conflicts)}` : ""}
       <div class="two"><div>${(s.follow_up_questions||[]).length ? `<h4 class="h4">Follow-up questions</h4>${list(s.follow_up_questions, true)}` : ""}</div><div>${(s.coach_if_hired||[]).length ? `<h4 class="h4">Coach on if hired</h4>${list(s.coach_if_hired)}` : ""}</div></div>
-      ${(s.missing_information||[]).length ? `<h4 class="h4">Missing information</h4>${list(s.missing_information)}` : ""}
+      ${(() => { const mi = (s.missing_information||[]).filter(x => !/sample call|call transcript|internal|team.?s? notes|diploma|GED|education|reference/i.test(typeof x === "string" ? x : (x && x.point) || "")); return mi.length ? `<h4 class="h4">Missing information</h4>${list(mi)}` : ""; })()}
       ${s.protected_info_mentioned ? `<p class="note-protect"><span aria-hidden="true">ⓘ</span> A document mentioned personal details (such as age or family situation). They were left out of this review and should not factor into the decision.</p>` : ""}`;
   } else if (s) body = `<div class="ai-top"><span class="badge b-${NEXT_STEP_CLASS[s.suggested_next_step]||"maybe"} big-badge">${esc(s.suggested_next_step)}</span><span class="small muted">suggested next step</span></div>
     <div class="callout missed" style="margin:0 0 12px"><p class="small" style="margin:0 0 6px"><strong>This is an older summary.</strong> It was made before Gemini became an impartial reviewer, so it has no verdict, rating, or \u201cwhat we may have missed\u201d. Click <strong>Update summary</strong> below and redo the copy and paste to get them.</p></div>
@@ -2375,6 +2409,8 @@ app.addEventListener("click", (e) => {
     case "ap-notes-save": { const s = document.getElementById("notes-state"); if (s) s.textContent = "Saving…"; saveApp(Object.assign({}, a, { notes: (document.getElementById("ap-notes")||{}).value || "" }), "Notes saved."); break; }
     case "ap-unfile": AP.busy = "Removing file…"; render(); api("app.unfile", { id:a.id, fileId:arg }).then(j => { putApplicant(j.applicant); AP.busy = ""; render(); }).catch(err => { AP.busy = ""; AP.err = err.message; render(); }); break;
     case "ap-prep": prepareRequest(); break;
+    case "ap-download": downloadText(AP.prep.packet, packetFileName()); AP.prep.downloaded = true; render(); break;
+    case "ap-copy-ask": copyText(GEMINI_ASK).then(() => { AP.prep.askCopied = true; render(); }).catch(() => {}); break;
     case "ap-copy": copyText(AP.prep.packet).then(() => { AP.prep.copied = true; render(); }).catch(() => { AP.err = "Your browser blocked copying. Open \u201cSee exactly what will be sent\u201d, select it all and copy it by hand."; render(); }); break;
     case "ap-save-answer": savePasted(); break;
     case "ap-auto": summarizeAuto(); break;
