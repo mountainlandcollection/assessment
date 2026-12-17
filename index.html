@@ -448,6 +448,7 @@ select.input{padding:8px 10px}
 .verdict-why{margin:0;font-weight:600;font-size:15px}
 .callout{border-radius:8px;padding:12px 16px 6px;margin:16px 0 0;border:1px solid}
 .callout.missed{background:#eef4fb;border-color:var(--primary-100)}
+.foot-btns{display:flex;gap:8px;flex-shrink:0}
 .linkbtn{background:none;border:0;padding:0;color:var(--primary,#1f5b99);text-decoration:underline;cursor:pointer;font:inherit}
 .doccheck{list-style:none;margin:0 0 8px;padding:0}.doccheck li{padding:6px 10px;border-radius:6px;margin:0 0 4px;font-size:14px}.doccheck li.ok{background:#eef6ef}.doccheck li.ok>span:first-child{color:#2c7a3f;font-weight:700}.doccheck li.bad{background:#fdecea;border:1px solid #f1b7b0}.doccheck li.bad>span:first-child{color:#b3261e;font-weight:700}
 .callout.fair{background:var(--warn-bg);border-color:#efd59a}
@@ -2378,7 +2379,161 @@ function summaryCard(a, res){
   const how = a.summary.how === "automatic" ? `Gemini (${esc(a.summary.model)}), sent automatically` : "Gemini, pasted from gemini.google.com";
   return `${AP.redo ? `<div class="redo">${flow}</div>` : ""}${body}
     <div class="ai-foot"><span>AI-written by ${how} on ${new Date(a.summary.at).toLocaleString()}, from an anonymized request${(a.summary.sent||[]).length ? " containing: " + esc(a.summary.sent.join(", ")) : ""}. One input, for breaking ties and catching what we missed \u2014 check it against the documents; the hiring team decides.</span>
-      ${AP.redo ? "" : `<button class="btn btn-secondary btn-sm" data-act="ap-redo">Update summary</button>`}</div>`;
+      ${AP.redo ? "" : `<span class="foot-btns"><button class="btn btn-primary btn-sm" data-act="ap-pdf">Download PDF</button><button class="btn btn-secondary btn-sm" data-act="ap-redo">Update summary</button></span>`}</div>`;
+}
+
+/* ---------- applicant review → PDF (built here, no library, works offline) ---------- */
+const PDF_W = {
+  F1: [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584],
+  F2: [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584]
+};
+const PDF_MAP = { "\u2018":145, "\u2019":146, "\u201c":147, "\u201d":148, "\u2022":149, "\u2013":150, "\u2014":151, "\u2026":133, "\u2122":153, "\u20ac":128 };
+const PDF_OUT = new Set(Object.values(PDF_MAP));
+function pdfChars(str){
+  return String(str == null ? "" : str).replace(/[\u2713\u2714]/g, "").replace(/\u2192/g, "->").replace(/[\u00a0\u2009\u202f]/g, " ").replace(/\r/g, "")
+    .split("").map(ch => { const c = ch.charCodeAt(0); if (PDF_MAP[ch]) return String.fromCharCode(PDF_MAP[ch]); if (PDF_OUT.has(c) || c === 10 || (c >= 32 && c < 127) || (c >= 160 && c < 256)) return ch; return "?"; }).join("");
+}
+function pdfWidth(s, font, size){
+  let w = 0; for (let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); w += c >= 32 && c < 127 ? PDF_W[font][c - 32] : c === 149 ? 350 : c === 151 ? 1000 : c === 145 || c === 146 ? 222 : c === 147 || c === 148 ? 333 : 556; }
+  return w * size / 1000;
+}
+function makePdf(){
+  const W = 612, H = 792, M = 54, pages = [];
+  let cur = null, y = 0;
+  const col = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255].map(v => v.toFixed(3)).join(" "); };
+  const esc = (s) => s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  const newPage = () => { cur = []; pages.push(cur); y = H - M; };
+  const P = {
+    W, M, get y(){ return y; }, set y(v){ y = v; },
+    page: newPage,
+    need(h){ if (!cur || y - h < M + 24) newPage(); },
+    rect(x, yy, w, h, fill){ cur.push(`${col(fill)} rg ${x.toFixed(1)} ${yy.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`); },
+    text(x, yy, s, font = "F1", size = 10, color = "#1d2733"){ cur.push(`BT /${font} ${size} Tf ${col(color)} rg ${x.toFixed(1)} ${yy.toFixed(1)} Td (${esc(pdfChars(s))}) Tj ET`); },
+    wrap(s, width, font = "F1", size = 10){
+      const out = [];
+      pdfChars(s).split("\n").forEach(para => {
+        let line = "";
+        para.split(/ +/).forEach(word => {
+          const t = line ? line + " " + word : word;
+          if (pdfWidth(t, font, size) <= width || !line) line = t; else { out.push(line); line = word; }
+          while (pdfWidth(line, font, size) > width && line.length > 1){ let k = line.length; while (k > 1 && pdfWidth(line.slice(0, k), font, size) > width) k--; out.push(line.slice(0, k)); line = line.slice(k); }
+        });
+        out.push(line);
+      });
+      return out;
+    },
+    para(s, o = {}){
+      const font = o.font || "F1", size = o.size || 10, lh = size * 1.38, x = M + (o.indent || 0), width = W - M * 2 - (o.indent || 0);
+      const lines = P.wrap(s, width, font, size);
+      lines.forEach(l => { P.need(lh); y -= lh; P.text(x, y + size * 0.3, l, font, size, o.color); });
+      y -= o.after == null ? 6 : o.after;
+    },
+    heading(s){ P.need(40); y -= 10; P.text(M, y - 12, s, "F2", 12.5, "#17324d"); y -= 18; P.rect(M, y, W - M * 2, 0.8, "#d5dde6"); y -= 6; },
+    bullets(items, numbered){
+      items.forEach((it, i) => {
+        const mark = numbered ? (i + 1) + "." : "\u2022", size = 10, lh = 13.8, indent = 16;
+        const lines = P.wrap(it, W - M * 2 - indent, "F1", size);
+        lines.forEach((l, j) => { P.need(lh); y -= lh; if (j === 0) P.text(M + 2, y + 3, mark, "F1", size, "#4a5868"); P.text(M + indent, y + 3, l, "F1", size); });
+        y -= 3;
+      });
+      y -= 4;
+    },
+    build(footer){
+      const objs = [], n = pages.length;
+      objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+      objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+      objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+      const kids = [];
+      pages.forEach((ops, i) => {
+        const foot = [`BT /F1 8 Tf ${col("#6b7785")} rg ${M} 30 Td (${esc(pdfChars(footer))}) Tj ET`, `BT /F1 8 Tf ${col("#6b7785")} rg ${W - M - 50} 30 Td (Page ${i + 1} of ${n}) Tj ET`];
+        const stream = ops.concat(foot).join("\n"), pid = 5 + i * 2, cid = pid + 1;
+        objs[pid] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cid} 0 R >>`;
+        objs[cid] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+        kids.push(pid + " 0 R");
+      });
+      objs[2] = `<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${n} >>`;
+      let out = "%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n";
+      const offs = [];
+      for (let i = 1; i < objs.length; i++){ offs[i] = out.length; out += `${i} 0 obj\n${objs[i]}\nendobj\n`; }
+      const xref = out.length;
+      out += `xref\n0 ${objs.length}\n0000000000 65535 f \n` + offs.slice(1).map(o => String(o).padStart(10, "0") + " 00000 n \n").join("");
+      out += `trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+      const bytes = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
+      return bytes;
+    }
+  };
+  return P;
+}
+function reviewPdf(a, res){
+  const P = makePdf(), first = (a.name || "the applicant").split(/\s+/)[0];
+  const nm = (t) => String(t == null ? "" : t).replace(/\[Applicant\]/g, first);
+  const pt = (x) => typeof x === "string" ? nm(x) : nm(x && x.point) + (x && x.source ? "  (" + x.source + ")" : "");
+  const s = a.summary && a.summary.data;
+  P.page();
+  // header band
+  P.rect(0, 792 - 62, 612, 62, "#17324d");
+  P.text(P.M, 792 - 30, "Mountain Land Collections", "F2", 11, "#ffffff");
+  P.text(P.M, 792 - 46, "Applicant review \u2014 internal hiring use only", "F1", 9.5, "#c9d6e3");
+  P.y = 792 - 62 - 30;
+  P.text(P.M, P.y, a.name || "Applicant", "F2", 20, "#17324d"); P.y -= 18;
+  P.para([a.position || "Collections Representative", a.status || "", "Printed " + new Date().toLocaleDateString()].filter(Boolean).join("  \u00b7  "), { color:"#4a5868", size:9.5, after:10 });
+  if (s && s.recommendation){
+    normalizeReview(s);
+    const v = verdictOf(s), good = v.cls === "yes", accent = good ? "#2c7a3f" : "#b3261e", bg = good ? "#eef6ef" : "#fdecea";
+    const reason = P.wrap(nm(v.reason), 612 - P.M * 2 - 150, "F1", 10), h = 56 + reason.length * 13.8;
+    P.need(h + 10); const top = P.y;
+    P.rect(P.M, top - h, 612 - P.M * 2, h, bg); P.rect(P.M, top - h, 4, h, accent);
+    P.text(P.M + 16, top - 18, "GEMINI\u2019S OPINION", "F2", 8, "#4a5868");
+    P.text(P.M + 16, top - 36, v.label, "F2", 15, accent);
+    reason.forEach((l, i) => P.text(P.M + 16, top - 54 - i * 13.8, l, "F1", 10));
+    if (v.rating){ P.text(612 - P.M - 110, top - 36, v.rating + " / 10", "F2", 18, "#17324d"); P.text(612 - P.M - 110, top - 50, "fit for the role", "F1", 8.5, "#4a5868"); }
+    P.text(612 - P.M - 110, top - 18, (v.conf || "") + " confidence", "F2", 8, "#4a5868");
+    P.y = top - h - 14;
+    if (s.overview){ P.heading("Overview"); P.para(nm(s.overview)); }
+    const sec = (title, arr, numbered) => { if ((arr || []).length){ P.heading(title); P.bullets(arr.map(pt), numbered); } };
+    sec("The case for", s.case_for); sec("The case against", s.case_against);
+    sec("What the team may have missed", s.may_have_missed);
+    sec("Where the sources agree or disagree", s.agreements_and_conflicts);
+    sec("Follow-up questions", s.follow_up_questions, true);
+    sec("Coach on if hired", s.coach_if_hired);
+    sec("Missing information", (s.missing_information || []).filter(x => !/sample call|call transcript|internal|team.?s? notes|diploma|GED|education|reference/i.test(typeof x === "string" ? x : (x && x.point) || "")));
+    if (s.protected_info_mentioned) P.para("Note: a document mentioned personal details (such as age or family situation). They were left out of this review and should not factor into the decision.", { size:9, color:"#4a5868" });
+  } else if (s){
+    P.heading("Summary (older format)");
+    if (s.suggested_next_step) P.para("Suggested next step: " + s.suggested_next_step, { font:"F2" });
+    if (s.next_step_reason) P.para(nm(s.next_step_reason));
+    if (s.overview) P.para(nm(s.overview));
+    if ((s.strengths || []).length){ P.heading("Strengths"); P.bullets(s.strengths.map(pt)); }
+    if ((s.concerns || []).length){ P.heading("Concerns"); P.bullets(s.concerns.map(pt)); }
+    if ((s.interview_questions || []).length){ P.heading("Questions for the next interview"); P.bullets(s.interview_questions.map(pt), true); }
+  } else if (a.summary && a.summary.text){ P.heading("Summary"); P.para(nm(a.summary.text)); }
+  if (res){
+    const R = computeReport(res, settings), T = typingStats(res.typing);
+    P.heading("Pre-employment assessment");
+    P.para(`${R.cls}  \u00b7  Overall ${R.overall}/100  \u00b7  ${R.confidence} confidence  \u00b7  Taken ${new Date(res.date).toLocaleDateString()}`, { font:"F2" });
+    if (R.mustFail.length) P.para("Must-pass not met: " + R.mustFail.map(c => c.label + " " + R.pct[c.id] + "%").join(", "), { color:"#b3261e" });
+    P.bullets(CATS.map(c => `${c.label}: ${R.pct[c.id] === null ? "\u2014" : R.pct[c.id] + "%"}${c.must ? "  (must-pass " + settings.must[c.id] + "%)" : ""}`)
+      .concat([T.skipped ? "Typing: not taken (phone/tablet version)" : `Typing: ${T.netWpm} net WPM, ${T.acc}% accuracy`]));
+  }
+  const files = (a.files || []).filter(f => !f.twinOf);
+  if (files.length){ P.heading("Documents on file"); P.bullets(files.map(f => (KIND_LABEL[f.kind] || "Document") + ": " + f.name)); }
+  if (a.summary){
+    P.need(50); P.y -= 6;
+    P.para("About this review: written by Gemini from an anonymized copy of the documents (name and contact details removed)" + ((a.summary.sent || []).length ? ", containing: " + a.summary.sent.join(", ") : "") + ", on " + new Date(a.summary.at).toLocaleDateString() + ". It is one input, used to break ties and catch things the team may have missed. It is not the deciding factor; the hiring team decides.", { size:8.5, color:"#4a5868" });
+  }
+  return P.build("Mountain Land Collections  \u00b7  Confidential: internal hiring use only  \u00b7  " + (a.name || ""));
+}
+function downloadReviewPdf(){
+  const a = curApp(); if (!a) return;
+  const res = a.assessmentRef && store.results.find(r => r.ref === a.assessmentRef);
+  try {
+    const bytes = reviewPdf(a, res);
+    const name = ("Applicant review " + (a.name || "")).replace(/[^\p{L}\p{N} ._-]/gu, "").replace(/\s+/g, " ").trim() + ".pdf";
+    const url = URL.createObjectURL(new Blob([bytes], { type:"application/pdf" }));
+    const link = document.createElement("a"); link.href = url; link.download = name; document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    AP.msg = name + " downloaded."; AP.err = ""; render();
+  } catch (e){ AP.err = "Couldn\u2019t make the PDF: " + e.message; render(); }
 }
 
 function deleteApplicants(ids){
@@ -2409,6 +2564,7 @@ app.addEventListener("click", (e) => {
     case "ap-notes-save": { const s = document.getElementById("notes-state"); if (s) s.textContent = "Saving…"; saveApp(Object.assign({}, a, { notes: (document.getElementById("ap-notes")||{}).value || "" }), "Notes saved."); break; }
     case "ap-unfile": AP.busy = "Removing file…"; render(); api("app.unfile", { id:a.id, fileId:arg }).then(j => { putApplicant(j.applicant); AP.busy = ""; render(); }).catch(err => { AP.busy = ""; AP.err = err.message; render(); }); break;
     case "ap-prep": prepareRequest(); break;
+    case "ap-pdf": downloadReviewPdf(); break;
     case "ap-download": downloadText(AP.prep.packet, packetFileName()); AP.prep.downloaded = true; render(); break;
     case "ap-copy-ask": copyText(GEMINI_ASK).then(() => { AP.prep.askCopied = true; render(); }).catch(() => {}); break;
     case "ap-copy": copyText(AP.prep.packet).then(() => { AP.prep.copied = true; render(); }).catch(() => { AP.err = "Your browser blocked copying. Open \u201cSee exactly what will be sent\u201d, select it all and copy it by hand."; render(); }); break;
